@@ -669,6 +669,25 @@ details.cmp-summary:not([open]) > summary{margin:0;}
   #print-area tr{page-break-inside:avoid;}
   #print-area *{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
 }
+  /* ---------- Lindungi gambar ---------- */
+img{pointer-events:none;-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none;}
+.card,.hero-slider,.hero-ph,#gallery,.thumb-wrap,.other-chip,.v360,.v3d{-webkit-touch-callout:none;}
+
+/* ---------- Mode lihat (link bagikan) ---------- */
+body.terbatas #search-wrap,
+body.terbatas #quote-icon,
+body.terbatas #compare-icon,
+body.terbatas #category-banner,
+body.terbatas #filters,
+body.terbatas #chips,
+body.terbatas #result-bar,
+body.terbatas #active-filters,
+body.terbatas #compare-bar,
+body.terbatas .cmp-toggle,
+body.terbatas .qt-add,
+body.terbatas #detail-quote-btn,
+body.terbatas #detail-compare-btn{display:none !important;}
+body.terbatas #view-grid.active{display:block;}
 </style>
 </head>
 <body>
@@ -777,6 +796,26 @@ details.cmp-summary:not([open]) > summary{margin:0;}
    ========================================================= */
 const API_BASE = 'https://script.google.com/macros/s/AKfycbz4Utk0z-v51DjISlUNiDxXL6QVKLxtr6Crxw4QhJleuQcdHB_E1KDBjpOw70JIiUSP/exec';
 
+  /* ---------- Kode akses staf ---------- */
+const KUNCI_KEY = 'elitech_kunci_v1';
+function kunciRead(){ try { return localStorage.getItem(KUNCI_KEY) || ''; } catch(e){ return ''; } }
+function kunciWrite(v){ try { localStorage.setItem(KUNCI_KEY, v); } catch(e){} }
+function kunciMinta(salah){
+  const v = window.prompt((salah ? 'Kode akses salah. ' : '') + 'Masukkan kode akses katalog:');
+  const t = v ? v.trim() : '';
+  if(t) kunciWrite(t);
+  return t;
+}
+// URL API untuk staf (selalu menyertakan kode akses)
+function apiUrl(action, extra){
+  return API_BASE + '?action=' + action + '&k=' + encodeURIComponent(kunciRead()) + (extra || '');
+}
+
+  function parseLihat_(){
+  const m = String(location.hash || '').match(/^#lihat\/(T[0-9a-f]{32})$/);
+  return m ? { token: m[1] } : null;
+}
+
 /* =========================================================
    ICON SET (flat SVG, tanpa dependensi font eksternal)
    ========================================================= */
@@ -848,27 +887,149 @@ function isCatalogText(txt){
   try { return Array.isArray(JSON.parse(txt)); } catch(e){ return false; }
 }
 async function fetchCatalogText(){
-  let txt = await (await fetch(API_BASE + '?action=all')).text();
-  if(!isCatalogText(txt)){
-    txt = await (await fetch(API_BASE + '?action=list')).text();
-    if(!isCatalogText(txt)) throw new Error('Respon server tidak valid');
+  for(let attempt = 0; attempt < 3; attempt++){
+    if(!kunciRead() && !kunciMinta(attempt > 0)) throw new Error('Kode akses diperlukan');
+    let txt = await (await fetch(apiUrl('all'))).text();
+    if(isCatalogText(txt)) return txt;
+    if(/AKSES_DITOLAK/.test(txt)){ kunciWrite(''); continue; }      // kode salah -> minta lagi
+    txt = await (await fetch(apiUrl('list'))).text();                 // cadangan backend lama
+    if(isCatalogText(txt)) return txt;
+    throw new Error('Respon server tidak valid');
   }
-  return txt;
+  throw new Error('Kode akses salah');
 }
 function cacheRead(){ try { return localStorage.getItem(CACHE_KEY); } catch(e){ return null; } }
 function cacheWrite(txt){ try { localStorage.setItem(CACHE_KEY, txt); } catch(e){} }
 
 async function loadDetail(id){
-  const res = await fetch(API_BASE + '?action=detail&id=' + encodeURIComponent(id));
+  const res = await fetch(apiUrl('detail', '&id=' + encodeURIComponent(id)));
   return res.json();
 }
 
 async function loadCompare(ids){
-  const res = await fetch(API_BASE + '?action=compare&ids=' + encodeURIComponent(ids.join(',')));
+  const res = await fetch(apiUrl('compare', '&ids=' + encodeURIComponent(ids.join(','))));
   const data = await res.json();
   return Array.isArray(data) ? data : [];
 }
 
+async function buatLinkServer_(tipe, ids, utama, hari){
+  const url = apiUrl('buatlink',
+    '&tipe=' + encodeURIComponent(tipe) +
+    '&ids=' + encodeURIComponent(ids.join(',')) +
+    '&utama=' + encodeURIComponent(utama || '') +
+    '&hari=' + (hari || 30));
+  const r = await (await fetch(url)).json();
+  if(!r || r.error) throw new Error(r && r.error || 'GAGAL');
+  return (SHELL_URL || (location.origin + location.pathname)) + '#lihat/' + r.token;
+}
+
+  async function shareProduct(p){
+  const title = (p._famTitle || p.namaDasar || 'Produk Elitech') + (p._label && p._label !== 'STANDARD' ? ' ' + p._label : '');
+  let url;
+  try {
+    showToast('Membuat link…');
+    const f = famMap[p._fam];
+    url = await buatLinkServer_('produk', f ? f.members.map(m => m.id) : [p.id], p.id, 30);
+  } catch (err) {
+    showToast('Gagal membuat link. Periksa koneksi / kode akses.');
+    return;
+  }
+  if (navigator.share){
+    try {
+      await navigator.share({ title: title, text: title + ' (Elitech)', url: url });
+      return;
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+    }
+  }
+  const ok = await copyText(url);
+  showToast(ok ? 'Link produk disalin' : 'Tidak bisa menyalin. Salin dari kolom alamat.');
+}
+
+  async function cmpCopy_(text, btn){
+  const label = btn.textContent;
+  btn.textContent = 'Membuat link…';
+  let isi = String(text);
+  try {
+    const url = await buatLinkServer_('banding', cmpItems.map(m => m.id), cmpItems[0].id, 30);
+    isi += '\n\nLihat perbandingan lengkap: ' + url;
+  } catch (e) { /* tetap salin ringkasan tanpa link */ }
+  const ok = await copyText(isi);
+  btn.textContent = ok ? 'Tersalin' : 'Gagal menyalin';
+  setTimeout(() => { btn.textContent = label; }, 1500);
+}
+
+  async function cmpShare_(text){
+  const dasar = String(text).split('\n\nKatalog:')[0];
+  let pesan = dasar;
+  try {
+    showToast('Membuat link…');
+    const url = await buatLinkServer_('banding', cmpItems.map(m => m.id), cmpItems[0].id, 30);
+    pesan += '\n\nLihat perbandingan lengkap: ' + url;
+  } catch (e) { showToast('Link gagal dibuat, ringkasan dikirim tanpa link'); }
+  if (navigator.share){
+    try { await navigator.share({ title: 'Perbandingan Produk Elitech', text: pesan }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  window.open('https://wa.me/?text=' + encodeURIComponent(pesan), '_blank', 'noopener');
+}
+
+  async function qLinkUrl_(){
+  const seen = new Set(), ids = [];
+  Q.items.forEach(it => {
+    const p = byId[it.id];
+    if(!p) return;
+    const f = famMap[p._fam];
+    (f ? f.members.map(m => m.id) : [p.id]).forEach(id => {
+      if(!seen.has(id)){ seen.add(id); ids.push(id); }
+    });
+  });
+  if(!ids.length) return '';
+  const akhir = dateOfIso(qValidIso()) || new Date();
+  const hari = Math.max(1, Math.ceil((akhir.getTime() - Date.now()) / 86400000) + 1);
+  return buatLinkServer_('daftar', ids.slice(0, 40), ids[0], hari);
+}
+
+async function qTextLengkap_(){
+  let link = '';
+  if (Q.linkProduk){
+    try { showToast('Membuat link…'); link = await qLinkUrl_(); }
+    catch (e) { showToast('Link gagal dibuat, teks dikirim tanpa link'); }
+  }
+  return qText(link);
+}
+
+  function qText(link){
+  qEnsure();
+  const c = qCalc();
+  const L = [];
+  L.push('*PENAWARAN ELITECH*');
+  L.push('No: ' + Q.no);
+  L.push('Tanggal: ' + fmtDate(Q.date));
+  L.push('Berlaku s/d: ' + fmtDate(qValidIso()));
+  if (Q.kepada) L.push('Kepada: ' + Q.kepada + (Q.up ? ' (UP: ' + Q.up + ')' : ''));
+  if (Q.sales) L.push('Dari: ' + Q.sales + (Q.kontak ? ' (' + Q.kontak + ')' : ''));
+  L.push('');
+  c.lines.forEach((l, i) => {
+    L.push((i + 1) + '. ' + l.name + (l.tipe ? ' - ' + l.tipe : ''));
+    if (l.model && l.model.toUpperCase() !== l.name.toUpperCase()) L.push('   ' + l.model);
+    let r = '   ' + l.qty + ' x ' + rupiah(l.price);
+    if (l.disc > 0) r += ' (diskon ' + l.disc + '%)';
+    L.push(r + ' = ' + rupiah(l.total));
+  });
+  L.push('');
+  qSummaryRows(c).forEach(r => L.push(r[2] === 'total' ? '*' + r[0] + ': ' + r[1] + '*' : r[0] + ': ' + r[1]));
+  if (Q.ppn === 'none') L.push('(harga belum termasuk PPN)');
+  if (Q.catatan.trim()){ L.push(''); L.push('Catatan: ' + Q.catatan.trim()); }
+  if (link){ L.push(''); L.push('Detail produk: ' + link); }
+  L.push('');
+  L.push('Terima kasih.');
+  return L.join('\n');
+}
+
+  
+
+  
 /* =========================================================
    HELPERS
    ========================================================= */
@@ -2305,17 +2466,16 @@ buildAliasRules_(SPEC_ALIASES);
 // Ambil sinonim terbaru dari server (sheet SINONIM_SPEK). Dipanggil sekali saat init.
 async function loadSpekAlias(){
   try {
-    const r = await fetch(API_BASE + '?action=aliasspek');
+    const r = await fetch(apiUrl('aliasspek'));
     const data = await r.json();
     if (!Array.isArray(data) || !data.length) return;
     const txt = JSON.stringify(data);
     let lama = null;
     try { lama = localStorage.getItem(ALIAS_CACHE_KEY); } catch (e) {}
-    if (txt === lama) return;                       // tidak berubah
+    if (txt === lama) return;
     try { localStorage.setItem(ALIAS_CACHE_KEY, txt); } catch (e) {}
     SPEC_ALIASES = data;
     buildAliasRules_(SPEC_ALIASES);
-    // kalau sedang di halaman perbandingan, gambar ulang dengan alias baru
     if (el('view-compare').classList.contains('active')) renderCompare_();
   } catch (e) {}
 }
@@ -2957,35 +3117,6 @@ function qSummaryRows(c){
   return rows;
 }
 
-/* ---------- teks untuk WhatsApp / salin ---------- */
-function qText(){
-  qEnsure();
-  const c = qCalc();
-  const baseUrl = SHELL_URL || (location.origin + location.pathname);
-  const L = [];
-  L.push('*PENAWARAN ELITECH*');
-  L.push('No: ' + Q.no);
-  L.push('Tanggal: ' + fmtDate(Q.date));
-  L.push('Berlaku s/d: ' + fmtDate(qValidIso()));
-  if (Q.kepada) L.push('Kepada: ' + Q.kepada + (Q.up ? ' (UP: ' + Q.up + ')' : ''));
-  if (Q.sales) L.push('Dari: ' + Q.sales + (Q.kontak ? ' (' + Q.kontak + ')' : ''));
-  L.push('');
-  c.lines.forEach((l, i) => {
-    L.push((i + 1) + '. ' + l.name + (l.tipe ? ' - ' + l.tipe : ''));
-    if (l.model && l.model.toUpperCase() !== l.name.toUpperCase()) L.push('   ' + l.model);
-    let r = '   ' + l.qty + ' x ' + rupiah(l.price);
-    if (l.disc > 0) r += ' (diskon ' + l.disc + '%)';
-    L.push(r + ' = ' + rupiah(l.total));
-    if (Q.linkProduk) L.push('   ' + baseUrl + '#katalog/' + detailPath(l.id));
-  });
-  L.push('');
-  qSummaryRows(c).forEach(r => L.push(r[2] === 'total' ? '*' + r[0] + ': ' + r[1] + '*' : r[0] + ': ' + r[1]));
-  if (Q.ppn === 'none') L.push('(harga belum termasuk PPN)');
-  if (Q.catatan.trim()){ L.push(''); L.push('Catatan: ' + Q.catatan.trim()); }
-  L.push('');
-  L.push('Terima kasih.');
-  return L.join('\n');
-}
 
 /* ---------- halaman cetak ---------- */
 function qPrintHtml(){
@@ -3053,7 +3184,7 @@ function qPrint(){
 
 async function qShare(){
   if (!Q.items.length) return showToast('Penawaran masih kosong');
-  const text = qText();
+  const text = await qTextLengkap_();
   if (navigator.share){
     try {
       await navigator.share({ title: 'Penawaran Elitech ' + Q.no, text: text });
@@ -3064,9 +3195,10 @@ async function qShare(){
   }
   window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
 }
+  
 async function qCopy(){
   if (!Q.items.length) return showToast('Penawaran masih kosong');
-  const ok = await copyText(qText());
+  const ok = await copyText(await qTextLengkap_());
   showToast(ok ? 'Teks penawaran disalin' : 'Tidak bisa menyalin');
 }
 
@@ -3272,18 +3404,19 @@ function openQuoteView(noPush){
    MODE PRESENTASI + TEMA + KOMUNIKASI DENGAN SHELL
    ========================================================= */
 function setPresentasi(on){
+  if (MODE_LIHAT) return;                               // mode lihat: best price selalu tersembunyi
   on = !!on;
   if (on === PRESENTASI) return;
   PRESENTASI = on;
   document.body.classList.toggle('presentasi', on);
   if (!masterProducts.length) return;
-  refreshGrid();                                        // urutan & badge best price di grid
+  refreshGrid();
   if (el('view-detail').classList.contains('active')){
     const id = history.state && history.state.id, p = id && byId[id];
     if (p && Array.isArray(p.varian)) renderDetail(withModelLain(p));
   }
   if (el('view-compare').classList.contains('active') && cmpItems.length >= 2) renderCompare_();
-  if (el('view-quote').classList.contains('active')) renderQuote();   // tombol "Pakai best price" ikut hilang
+  if (el('view-quote').classList.contains('active')) renderQuote();
 }
 // hanya terima pesan dari halaman induk (shell): mode presentasi, tema, dan link langsung
 window.addEventListener('message', e => {
@@ -3314,9 +3447,26 @@ function applyData(txt){
   Object.values(famMap).forEach(buildFamilyMeta);
   renderChips();
   refreshGrid();
-  console.table(Object.values(famMap).map(f => ({ keluarga: f.title, jumlah: f.members.length })));
+  if(!MODE_LIHAT) console.table(Object.values(famMap).map(f => ({ keluarga: f.title, jumlah: f.members.length })));
 }
 
+function bukaModeLihat_(r){
+  if(!masterProducts.length){
+    el('grid').innerHTML = '<p class="empty-state">Produk pada link ini tidak tersedia.</p>';
+    return;
+  }
+  if(r.tipe === 'produk'){
+    const id = byId[r.utama] ? r.utama : masterProducts[0].id;
+    history.replaceState({ v: 'detail', id: id, d: 0 }, '');
+    openDetail(id, true);
+  } else if(r.tipe === 'banding'){
+    const ids = (r.ids || []).filter(i => byId[i]).slice(0, 3);
+    history.replaceState({ v: 'compare', ids: ids, d: 0 }, '');
+    openCompareView(ids, true);
+  }
+  /* tipe 'daftar': tetap di grid berisi produk pada link */
+}
+  
 // lapor ke shell (kalau dibuka di dalam iframe) bahwa grid pertama sudah tampil
 function notifyReady(){
   if (window.parent !== window) window.parent.postMessage({ __elitechReady: 'katalog' }, '*');
@@ -3356,12 +3506,36 @@ bindFilters();
 qLoad();                // keranjang penawaran yang tersimpan di perangkat ini
 updateQuoteUI();
 (async function init(){
-  // 1) Ada cache -> grid tampil SEKETIKA, tanpa menunggu server.
+  /* ---------- MODE LIHAT (customer): hanya lewat token ---------- */
+  if(MODE_LIHAT){
+    PRESENTASI = true;                                   // best price tidak pernah tampil
+    try {
+      const r = await (await fetch(API_BASE + '?action=lihat&t=' + MODE_LIHAT.token)).json();
+      if(!r || r.error) throw new Error(r && r.error || 'GAGAL');
+      if(Array.isArray(r.alias) && r.alias.length){ SPEC_ALIASES = r.alias; buildAliasRules_(SPEC_ALIASES); }
+      applyData(JSON.stringify(r.produk || []));
+      notifyReady();
+      bukaModeLihat_(r);
+    } catch (err) {
+      const kode = String(err && err.message || err);
+      const pesan =
+        /KEDALUWARSA/.test(kode) ? 'Link ini sudah kedaluwarsa. Silakan minta link baru ke sales Elitech.' :
+        /DICABUT/.test(kode)     ? 'Link ini sudah tidak berlaku. Silakan hubungi sales Elitech.' :
+        /TIDAK_VALID/.test(kode) ? 'Link tidak valid.' :
+                                   'Gagal memuat. Periksa koneksi lalu muat ulang halaman.';
+      el('grid').innerHTML = '<p class="empty-state">' + pesan + '</p>';
+      notifyReady();
+    }
+    return;
+  }
+
+  /* ---------- MODE STAF ---------- */
+  // 1) Ada cache -> grid tampil seketika.
   const cached = cacheRead();
   if(cached){
     try { applyData(cached); notifyReady(); } catch(e){ /* cache rusak, abaikan */ }
   }
-  // 2) Ambil data terbaru di belakang layar; perbarui tampilan hanya kalau berubah.
+  // 2) Data terbaru di belakang layar (minta kode akses kalau perlu).
   try {
     const fresh = await fetchCatalogText();
     if(fresh !== cached){
@@ -3370,13 +3544,12 @@ updateQuoteUI();
     }
   } catch (err) {
     if(!masterProducts.length){
-      el('grid').innerHTML = '<p class="empty-state">Gagal memuat katalog. Periksa koneksi lalu muat ulang halaman.</p>';
+      el('grid').innerHTML = '<p class="empty-state">Gagal memuat katalog. Periksa koneksi / kode akses, lalu muat ulang halaman.</p>';
     }
   }
   notifyReady();
-  // Dibuka langsung tanpa shell (bukan di iframe): baca link sendiri, mis. ...index.html#katalog/produk/<id>
   if (window.parent === window && /^#katalog\//.test(location.hash)) gotoPath(location.hash.replace(/^#katalog\//, ''));
-  loadSpekAlias();     // sinonim label spek dari sheet SINONIM_SPEK (di belakang layar)
+  loadSpekAlias();
   prefetchThumbs();
 })();
 
