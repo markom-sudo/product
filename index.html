@@ -686,8 +686,9 @@ body.terbatas #compare-bar,
 body.terbatas .cmp-toggle,
 body.terbatas .qt-add,
 body.terbatas #detail-quote-btn,
+body.terbatas #detail-share-btn,
+body.terbatas #cmp-share,
 body.terbatas #detail-compare-btn{display:none !important;}
-body.terbatas #view-grid.active{display:block;}
 </style>
 </head>
 <body>
@@ -811,10 +812,12 @@ function apiUrl(action, extra){
   return API_BASE + '?action=' + action + '&k=' + encodeURIComponent(kunciRead()) + (extra || '');
 }
 
-  function parseLihat_(){
+function parseLihat_(){
   const m = String(location.hash || '').match(/^#lihat\/(T[0-9a-f]{32})$/);
   return m ? { token: m[1] } : null;
 }
+const MODE_LIHAT = parseLihat_();
+if (MODE_LIHAT) document.body.classList.add('terbatas');
 
 /* =========================================================
    ICON SET (flat SVG, tanpa dependensi font eksternal)
@@ -1254,21 +1257,6 @@ function copyText(text){
   return Promise.resolve(fallback());
 }
 
-async function shareProduct(p){
-  const url = shareUrl(p.id);
-  const title = (p._famTitle || p.namaDasar || 'Produk Elitech') + (p._label && p._label !== 'STANDARD' ? ' ' + p._label : '');
-  if (navigator.share){
-    try {
-      await navigator.share({ title: title, text: title + ' (Elitech)', url: url });
-      return;
-    } catch (e) {
-      if (e && e.name === 'AbortError') return;       // pengguna menutup lembar Bagikan
-      /* tidak diizinkan di perangkat/iframe ini -> salin saja */
-    }
-  }
-  const ok = await copyText(url);
-  showToast(ok ? 'Link produk disalin' : 'Tidak bisa menyalin. Salin dari kolom alamat.');
-}
 
 /* =========================================================
    TOP BAR: search morph + title -> home
@@ -2733,33 +2721,6 @@ function cmpSpecRowsHtml_(sp, onlyDiff, colN){
     });
   });
   return html;
-}
- 
-/* ---------- aksi ---------- */
-function cmpCopy_(text, btn){
-  const label = btn.textContent;
-  const done = () => { btn.textContent = 'Tersalin'; setTimeout(() => { btn.textContent = label; }, 1500); };
-  const fallback = () => {
-    const ta = document.createElement('textarea');
-    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); done(); } catch (e) {}
-    ta.remove();
-  };
-  if (navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(text).then(done).catch(fallback);
-  } else {
-    fallback();
-  }
-}
- 
-// Bagikan ringkasan: lembar Share bawaan HP; kalau tidak ada, buka WhatsApp
-function cmpShare_(text){
-  if (navigator.share){
-    navigator.share({ title: 'Perbandingan Produk Elitech', text: text }).catch(() => {});
-  } else {
-    window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
-  }
 }
 
 function cmpRemove_(id){
