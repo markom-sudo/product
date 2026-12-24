@@ -1,14 +1,5 @@
-/* Service worker Marketing Elitech (satu file, dipakai di SETIAP repo)
- *
- * Salin file ini ke folder yang sama dengan index.html masing-masing aplikasi:
- *   markom-sudo.github.io/MarketingApp/sw.js      (shell)
- *   markom-sudo.github.io/product/sw.js           (Katalog)
- *   markom-sudo.github.io/Populasi/sw.js
- *   markom-sudo.github.io/PetaDistributor/sw.js
- * Setiap aplikasi mendaftarkan sw.js miliknya sendiri; cakupan (scope) otomatis
- * mengikuti lokasinya, dan nama cache dipisah per scope supaya tidak bentrok.
- * Naikkan VERSION untuk memaksa semua perangkat mengambil ulang file. */
-const VERSION = 'v21';
+
+const VERSION = 'v22';
 const SCOPE = self.registration.scope;                       // mis. https://.../product/
 const NS = 'elitech' + new URL(SCOPE).pathname.replace(/[^a-z0-9]+/gi, '_');
 const APP_CACHE = NS + '-app-' + VERSION;
