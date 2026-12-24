@@ -1,0 +1,3559 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Katalog Produk Elitech</title>
+<script>
+  /* Tema dipasang SEBELUM CSS dimuat supaya tidak ada kedipan putih.
+     Sumber: localStorage 'elitech_theme' (satu origin dengan shell), lalu dikoreksi
+     lewat pesan {__elitech:'theme'} dari shell. */
+  (function () {
+    var d = document.documentElement;
+    function pref() { try { return localStorage.getItem('elitech_theme') || 'auto'; } catch (e) { return 'auto'; } }
+    function resolve(p) { return p === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : p; }
+    window.__setTheme = function (t) { d.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light'); };
+    window.__setTheme(resolve(pref()));
+    var mq = matchMedia('(prefers-color-scheme: dark)');
+    var h = function () { if (pref() === 'auto') window.__setTheme(resolve('auto')); };
+    if (mq.addEventListener) mq.addEventListener('change', h); else if (mq.addListener) mq.addListener(h);
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme:light;
+    --brand:#364fab;
+    --brand-fg:#ffffff;
+    --brand-soft:#eef0f9;
+    --bg:#ffffff;
+    --card:#ffffff;
+    --bar:rgba(255,255,255,0.92);
+    --overlay:rgba(255,255,255,0.97);
+    --surface:#f5f6f9;
+    --lbl-bg:#fafbfc;
+    --text:#14151a;
+    --text-2:#6b7280;
+    --text-3:#9aa0ac;
+    --border:#e6e8ee;
+    --scrim:rgba(20,21,26,.4);
+    --pop-shadow:0 1px 4px rgba(20,21,26,.12);
+    --same-bg:#eef9f0;--same-bd:#b7e4c0;
+    --diff-bg:#fff5e9;--diff-bd:#ffcf8a;
+    --warn-bg:#fff5e9;--warn-bd:#ffcf8a;--warn-tx:#7a4a00;
+    --radius:14px;
+    --morph:0.55s cubic-bezier(.4,0,.2,1);
+  }
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    --brand:#8da2f7;
+    --brand-fg:#0f1117;
+    --brand-soft:#222a4a;
+    --bg:#0f1117;
+    --card:#171a23;
+    --bar:rgba(15,17,23,0.92);
+    --overlay:rgba(23,26,35,0.96);
+    --surface:#1e2230;
+    --lbl-bg:#141720;
+    --text:#e8eaf0;
+    --text-2:#a3a9b8;
+    --text-3:#6f7686;
+    --border:#2c3142;
+    --scrim:rgba(0,0,0,.62);
+    --pop-shadow:0 1px 4px rgba(0,0,0,.45);
+    --same-bg:#16301f;--same-bd:#2d5a3b;
+    --diff-bg:#3a2a12;--diff-bd:#7a5420;
+    --warn-bg:#3a2a12;--warn-bd:#7a5420;--warn-tx:#f3c987;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:'Inter',-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased;}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+  input,select,textarea{font-family:inherit;}
+  a{color:inherit;}
+  ::selection{background:var(--brand-soft);}
+  button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.card:focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
+
+  .container{max-width:1080px;margin:0 auto;padding:0 16px 48px;}
+
+  /* ---------- Top bar ---------- */
+  #topbar{
+    position:sticky;top:0;z-index:30;background:var(--bar);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--border);
+  }
+  #topbar-inner{max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px;height:44px;}
+  .icon-btn{width:38px;height:38px;flex-shrink:0;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--surface);color:var(--text);transition:background .2s;}
+  .icon-btn:hover{background:var(--border);}
+  #back-btn{display:none;}
+  #page-title{font-size:16px;font-weight:600;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:opacity .3s ease;}
+  #compare-icon,#quote-icon{position:relative;}
+  #compare-badge,#quote-badge{
+    display:none;position:absolute;top:-2px;right:-2px;background:var(--brand);color:var(--brand-fg);
+    font-size:10px;font-weight:600;border-radius:999px;min-width:16px;height:16px;padding:0 3px;align-items:center;justify-content:center;
+  }
+  #search-wrap{
+    display:flex;align-items:center;background:var(--surface);border-radius:999px;height:38px;width:38px;
+    overflow:hidden;transition:width var(--morph);flex-shrink:0;
+  }
+  #search-input{border:none;background:transparent;flex:1;min-width:0;height:100%;font-size:14px;outline:none;width:0;padding:0;color:var(--text);}
+  #search-input::placeholder{color:var(--text-3);}
+  #search-toggle{width:38px;height:38px;flex-shrink:0;}
+
+  /* ---------- Views ---------- */
+  .view{display:none;}
+  .view.active{display:block;}
+
+  /* ================= ANIMASI PINDAH HALAMAN (±1 detik) ================= */
+  /* fill-mode 'backwards' (bukan 'both'), jadi tidak ada transform permanen yang
+     mengurung layar penuh 360/3D (position:fixed). */
+  .view.view-out{animation:viewOut .3s ease forwards;pointer-events:none;}
+  @keyframes viewOut{to{opacity:0;transform:translateY(-10px);}}
+
+  .view-transition{animation:viewIn .7s cubic-bezier(.22,.8,.3,1) backwards;}
+  @keyframes viewIn{from{opacity:0;transform:translateY(16px);}}
+  @keyframes fadeOnly{from{opacity:0;}}
+  @keyframes riseIn{from{opacity:0;transform:translateY(18px);}}
+
+  /* Detail & perbandingan: wadahnya hanya memudar, isinya naik berurutan */
+  #view-detail.view-transition,
+  #view-compare.view-transition{animation:fadeOnly .45s ease backwards;}
+
+  #view-detail.view-transition .d-left,
+  #view-detail.view-transition .d-right > *{animation:riseIn .6s cubic-bezier(.22,.8,.3,1) backwards;}
+  #view-detail.view-transition .d-right > *:nth-child(2){animation-delay:.05s;}
+  #view-detail.view-transition .d-right > *:nth-child(3){animation-delay:.10s;}
+  #view-detail.view-transition .d-right > *:nth-child(4){animation-delay:.15s;}
+  #view-detail.view-transition .d-right > *:nth-child(5){animation-delay:.20s;}
+  #view-detail.view-transition .d-right > *:nth-child(6){animation-delay:.25s;}
+  #view-detail.view-transition .d-right > *:nth-child(n+7){animation-delay:.30s;}
+
+  #view-compare.view-transition > *{animation:riseIn .6s cubic-bezier(.22,.8,.3,1) backwards;}
+  #view-compare.view-transition > *:nth-child(2){animation-delay:.06s;}
+  #view-compare.view-transition > *:nth-child(3){animation-delay:.12s;}
+  #view-compare.view-transition > *:nth-child(4){animation-delay:.18s;}
+  #view-compare.view-transition > *:nth-child(n+5){animation-delay:.24s;}
+
+  /* Kartu produk masuk berurutan (hanya saat grid diberi kelas .stagger) */
+  @keyframes cardIn{from{opacity:0;transform:translateY(18px) scale(.97);}}
+  #grid.stagger .card{animation:cardIn .6s cubic-bezier(.22,.8,.3,1) backwards;animation-delay:calc(var(--i,0) * 40ms);}
+
+  @media (prefers-reduced-motion:reduce){
+    .view.view-out,.view-transition,
+    #view-detail.view-transition .d-left,
+    #view-detail.view-transition .d-right > *,
+    #view-compare.view-transition > *,
+    #grid.stagger .card{animation:none !important;}
+  }
+
+  /* ---------- Category banner + chips ---------- */
+  #category-banner{
+    margin-top:16px;border-radius:var(--radius);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;
+    background:var(--brand-soft);
+  }
+  #category-banner p.eyebrow{font-size:11px;margin:0 0 2px;color:var(--brand);}
+  #category-banner p.title{font-size:15px;font-weight:600;margin:0;}
+  #category-banner .icons{display:flex;gap:12px;color:var(--brand);}
+
+  #chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0;scrollbar-width:none;}
+  #chips::-webkit-scrollbar{display:none;}
+  .chip{flex-shrink:0;font-size:13px;padding:7px 14px;border-radius:999px;background:var(--surface);color:var(--text);border:1px solid transparent;transition:background .2s,color .2s;}
+  .chip.active{background:var(--brand);color:var(--brand-fg);}
+
+  /* ---------- Compare bar ---------- */
+  #compare-bar{
+    display:none;align-items:center;justify-content:space-between;background:var(--surface);border-radius:var(--radius);
+    padding:10px 14px;margin-bottom:14px;
+  }
+  #compare-bar span{font-size:13px;color:var(--text-2);}
+  #compare-bar button{font-size:13px;font-weight:600;padding:7px 14px;background:var(--brand);color:var(--brand-fg);border-radius:999px;}
+
+  /* ---------- Grid & Card ---------- */
+  #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;}
+
+  /* min-height = cadangan kalau browser/WebView tidak mendukung aspect-ratio
+     (tanpa ini kartu collapse ke tinggi 0 dan teks saling bertumpuk). */
+  .card{
+    position:relative;
+    aspect-ratio:3/4;
+    min-height:190px;
+    border-radius:var(--radius);
+    overflow:hidden;
+    background:var(--surface);
+    cursor:pointer;
+  }
+  .card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+  .card .ph-icon{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--text-3);}
+  .card .cmp-toggle{
+    position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;background:var(--card);
+    box-shadow:var(--pop-shadow);display:flex;align-items:center;justify-content:center;transition:opacity .2s;
+  }
+  .card .qt-add{
+    position:absolute;top:42px;right:8px;width:28px;height:28px;border-radius:50%;background:var(--card);
+    box-shadow:var(--pop-shadow);display:flex;align-items:center;justify-content:center;color:var(--text-2);
+  }
+  .card .qt-add.on{background:var(--brand);color:var(--brand-fg);}
+  .card .overlay{
+    position:absolute;left:0;right:0;bottom:0;height:26%;background:var(--overlay);
+    padding:7px 10px;display:flex;flex-direction:column;justify-content:center;
+  }
+  .card .overlay .kat{font-size:10px;color:var(--brand);margin:0 0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .card .overlay .nama{font-size:12px;font-weight:600;margin:0 0 1px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;}
+  .card .overlay .harga{font-size:12px;font-weight:500;color:var(--text-2);margin:0;}
+
+  .empty-state{grid-column:1/-1;text-align:center;padding:48px 0;color:var(--text-3);font-size:14px;}
+
+  /* ---------- Detail ---------- */
+  .hero-img{width:100%;min-height:260px;border-radius:var(--radius);background:var(--surface);display:block;object-fit:cover;aspect-ratio:3/4;}
+  .hero-ph{width:100%;min-height:260px;aspect-ratio:3/4;border-radius:var(--radius);background:var(--surface);display:flex;align-items:center;justify-content:center;color:var(--text-3);}
+  #gallery{display:flex;gap:8px;margin-top:8px;}
+  #gallery .thumb{position:relative;flex:1;min-height:64px;aspect-ratio:1/1;border-radius:8px;overflow:hidden;background:var(--surface);cursor:pointer;border:2px solid transparent;}
+  #gallery .thumb.active{border-color:var(--brand);}
+  #gallery .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+
+  /* ---------- Slider foto produk ---------- */
+  .hero-slider{position:relative;width:100%;min-height:260px;aspect-ratio:3/4;border-radius:var(--radius);overflow:hidden;background:var(--surface);touch-action:pan-y;-webkit-user-select:none;user-select:none;}
+  .hs-track{display:flex;height:100%;will-change:transform;}
+  .hs-slide{flex:0 0 100%;height:100%;overflow:hidden;position:relative;}
+  .hs-slide img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1);transform-origin:center;pointer-events:none;-webkit-user-drag:none;}
+  .hs-slide.active img{animation:hsZoom 4s linear forwards;}
+  .hero-slider.single .hs-slide.active img{animation:hsZoomLoop 8s ease-in-out infinite alternate;}
+  .hero-slider.paused .hs-slide.active img{animation-play-state:paused;}
+  @keyframes hsZoom{from{transform:scale(1);}to{transform:scale(1.1);}}
+  @keyframes hsZoomLoop{from{transform:scale(1);}to{transform:scale(1.1);}}
+  @media (prefers-reduced-motion:reduce){.hs-slide.active img{animation:none !important;}}
+  .hs-dots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:6px;z-index:2;pointer-events:none;}
+  .hs-dot{pointer-events:auto;width:7px;height:7px;padding:0;border-radius:999px;background:rgba(255,255,255,.65);box-shadow:0 0 0 1px rgba(20,21,26,.15);transition:width .3s,background .3s;}
+  .hs-dot.active{width:20px;background:#fff;}
+
+  .eyebrow{font-size:12px;color:var(--brand);margin:16px 0 2px;}
+  .h-title{font-size:19px;font-weight:700;margin:0 0 2px;}
+  .h-sub{font-size:13px;color:var(--text-2);margin:0 0 16px;}
+
+  #variant-area{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
+  .variant-box{font-size:13px;padding:9px 14px;border-radius:9px;border:1px solid var(--border);background:var(--card);}
+  .variant-box.active{background:var(--brand);color:var(--brand-fg);border-color:var(--brand);}
+  #variant-select{width:100%;height:44px;font-size:14px;border:1px solid var(--border);border-radius:9px;padding:0 12px;background:var(--card);color:var(--text);margin-bottom:16px;}
+
+  .price-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;}
+  .price-row .lbl{font-size:11px;color:var(--text-3);margin:0;}
+  .price-row .val{font-size:22px;font-weight:700;margin:0;}
+  .price-actions{display:flex;gap:8px;flex-shrink:0;}
+  #detail-compare-btn,#detail-share-btn{display:flex;align-items:center;gap:7px;padding:10px 16px;border-radius:999px;background:var(--surface);font-size:13px;font-weight:600;}
+  #detail-compare-btn.active{background:var(--brand);color:var(--brand-fg);}
+  #detail-share-btn:hover{background:var(--brand-soft);color:var(--brand);}
+  @media (max-width:400px){
+    #detail-share-btn span{display:none;}
+    #detail-share-btn{padding:10px 12px;}
+  }
+  .qt-main{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:13px;border-radius:999px;background:var(--brand);color:var(--brand-fg);font-size:14px;font-weight:600;margin:-4px 0 16px;transition:opacity .2s,transform .1s;}
+  .qt-main:hover{opacity:.92;}
+  .qt-main:active{transform:scale(.98);}
+
+  #spec-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:9px;background:var(--surface);margin-bottom:16px;}
+  #spec-toggle span{font-size:13px;font-weight:600;}
+  #spec-chevron{transition:transform .35s ease;}
+  #spec-list{font-size:13px;color:var(--text-2);margin:-10px 0 16px;padding-left:18px;max-height:0;overflow:hidden;transition:max-height .4s ease;}
+  #spec-list li{margin-bottom:4px;}
+
+  .link-row{display:flex;gap:8px;margin-bottom:20px;}
+  .link-row a,.link-row button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px;border-radius:9px;background:var(--surface);font-size:11px;text-decoration:none;color:var(--text);}
+  .link-row a.disabled{opacity:.35;pointer-events:none;}
+  .reg-info{display:flex;flex-wrap:wrap;gap:8px;margin:-6px 0 16px;}
+  .reg-info:empty{display:none;}
+  .reg-info div{flex:1 1 130px;padding:9px 12px;border-radius:9px;background:var(--surface);}
+  .reg-info small{display:block;font-size:11px;color:var(--text-3);}
+  .reg-info b{font-size:14px;overflow-wrap:anywhere;user-select:text;}
+
+  .spec-group{margin-bottom:18px;}
+  .spec-group-title{font-size:14px;font-weight:700;margin:0 0 10px;}
+  .spec-sub{margin-bottom:10px;}
+  .spec-sub-title{font-size:12px;font-weight:600;color:var(--brand);margin:0 0 4px;}
+  .spec-group ul{margin:0;padding-left:16px;font-size:13px;color:var(--text-2);}
+  .spec-group li{margin-bottom:3px;line-height:1.4;}
+  .spec-item-label{color:var(--text);font-weight:500;}
+
+  #other-models{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;}
+  .other-chip{flex-shrink:0;width:104px;cursor:pointer;border:1px solid var(--border);border-radius:var(--radius);padding:8px;text-align:center;}
+  .other-chip .thumb-wrap{position:relative;width:100%;min-height:88px;aspect-ratio:1/1;border-radius:6px;margin-bottom:6px;background:var(--surface);overflow:hidden;}
+  .other-chip .thumb-wrap img,.other-chip .thumb-wrap .ph-icon{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:flex;align-items:center;justify-content:center;}
+  .other-chip p{margin:0;font-size:12px;font-weight:600;}
+  .other-chip p.p2{font-size:11px;color:var(--text-3);font-weight:400;margin-top:2px;}
+
+  /* ---------- Modal (popup bandingkan) ---------- */
+  #modal-overlay{
+    display:none;position:fixed;inset:0;background:var(--scrim);z-index:50;align-items:flex-end;justify-content:center;
+  }
+  #modal-overlay.show{display:flex;}
+  #modal{
+    background:var(--card);border-radius:20px 20px 0 0;width:100%;max-width:520px;max-height:80vh;display:flex;flex-direction:column;
+    animation:modalUp .4s cubic-bezier(.4,0,.2,1);
+  }
+  @keyframes modalUp{from{transform:translateY(30px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+  #modal-header{padding:16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+  #modal-header h3{margin:0;font-size:15px;}
+  #modal-search{height:40px;border:1px solid var(--border);border-radius:9px;padding:0 12px;font-size:14px;margin:12px 16px;width:calc(100% - 32px);background:var(--bg);color:var(--text);}
+  #modal-search::placeholder{color:var(--text-3);}
+  #modal-list{overflow-y:auto;padding:0 16px;flex:1;}
+  .modal-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);}
+  .modal-row .thumb-wrap{position:relative;width:44px;height:44px;border-radius:8px;overflow:hidden;background:var(--surface);flex-shrink:0;}
+  .modal-row .thumb-wrap img,.modal-row .thumb-wrap .ph-icon{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:flex;align-items:center;justify-content:center;}
+  .modal-row .info{flex:1;min-width:0;}
+  .modal-row .info p{margin:0;font-size:13px;}
+  .modal-row .info p.model{font-weight:600;}
+  .modal-row .info p.harga{color:var(--text-3);font-size:12px;}
+  .modal-row input[type=checkbox]{width:20px;height:20px;accent-color:var(--brand);}
+  #modal-footer{padding:14px 16px;border-top:1px solid var(--border);}
+  #modal-footer button{width:100%;padding:13px;border-radius:999px;background:var(--brand);color:var(--brand-fg);font-size:14px;font-weight:600;}
+  #modal-footer button:disabled{background:var(--border);color:var(--text-3);}
+
+  /* ---------- Compare view ---------- */
+  #compare-table{width:100%;border-collapse:collapse;}
+  #compare-table th,#compare-table td{padding:8px 6px;text-align:center;vertical-align:top;border-bottom:1px solid var(--border);font-size:13px;}
+  #compare-table td.label,#compare-table th.label{text-align:left;color:var(--text-2);font-size:12px;width:90px;}
+  #compare-table .thumb-wrap{position:relative;width:64px;height:64px;margin:0 auto;border-radius:8px;overflow:hidden;background:var(--surface);}
+  #compare-table .thumb-wrap img,#compare-table .thumb-wrap .ph-icon{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:flex;align-items:center;justify-content:center;}
+  #compare-table .model-name{font-weight:600;font-size:12px;margin-top:6px;}
+  #compare-table ul{margin:0;padding-left:14px;text-align:left;font-size:12px;color:var(--text-2);}
+  #compare-table td.cmp-same{background:var(--same-bg);}
+  #compare-table td.cmp-diff{background:var(--diff-bg);}
+  #compare-table td.cmp-missing{color:var(--text-3);}
+  #compare-table td.cmp-best{font-weight:700;color:var(--brand);}
+  .cmp-tag{display:inline-block;font-size:9px;font-weight:600;background:var(--brand);color:var(--brand-fg);padding:2px 6px;border-radius:999px;margin-top:3px;}
+  #compare-legend{font-size:12px;color:var(--text-2);margin:0 0 14px;display:flex;gap:16px;}
+  #compare-legend span{display:inline-flex;align-items:center;gap:5px;}
+  #compare-legend i{width:11px;height:11px;border-radius:3px;display:inline-block;}
+  #compare-legend .i-same{background:var(--same-bg);border:1px solid var(--same-bd);}
+  #compare-legend .i-diff{background:var(--diff-bg);border:1px solid var(--diff-bd);}
+  #compare-empty{text-align:center;color:var(--text-3);padding:48px 0;font-size:14px;}
+  #clear-compare{width:100%;margin-top:16px;padding:12px;border-radius:9px;background:var(--surface);font-size:13px;font-weight:600;}
+
+  /* ---------- Kelompok varian ---------- */
+  .card .badge{position:absolute;top:8px;left:8px;background:var(--card);color:var(--brand);font-size:10px;font-weight:600;padding:3px 8px;border-radius:999px;box-shadow:var(--pop-shadow);}
+  .cfg-label{font-size:11px;color:var(--text-3);margin:0 0 6px;}
+  #cfg-area{display:flex;flex-wrap:wrap;gap:10px 8px;margin-bottom:16px;padding-top:8px;}
+  .cfg-chip{position:relative;font-size:12px;padding:8px 12px;border-radius:9px;border:1px solid var(--border);background:var(--card);text-align:left;line-height:1.3;}
+  .cfg-chip.active{background:var(--brand);color:var(--brand-fg);border-color:var(--brand);}
+  /* tanda best price pada chip konfigurasi (gambar assets/BEST_PRICE.png) */
+  .cfg-chip.has-best{padding-right:22px;}
+  .cfg-best{position:absolute;top:-9px;right:-8px;width:28px;height:auto;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(20,21,26,.3));}
+
+  /* ---------- Tombol mode tampilan (Foto / 360 / 3D) ---------- */
+  .vbtns{display:flex;gap:8px;margin:10px 0 0;}
+  .vbtn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:42px;padding:0 12px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:13px;font-weight:600;transition:background .2s,color .2s,border-color .2s,transform .1s;}
+  .vbtn:hover{background:var(--surface);}
+  .vbtn:active{transform:scale(.97);}
+  .vbtn.active{background:var(--brand);color:var(--brand-fg);border-color:var(--brand);}
+  .vbtn svg{flex-shrink:0;}
+
+  /* ---------- Viewer 360 / 3D ---------- */
+  .v360,.v3d{position:relative;border-radius:var(--radius);overflow:hidden;background:var(--surface);}
+  .v360 canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;}
+  .v360-bar{position:absolute;left:0;right:0;bottom:0;padding:8px 12px;font-size:11px;color:var(--text-2);display:flex;gap:10px;align-items:center;background:linear-gradient(transparent,var(--bar));pointer-events:none;}
+  .v360-prog{flex:1;height:3px;background:var(--border);border-radius:2px;overflow:hidden;}
+  .v360-prog i{display:block;height:100%;width:0;background:var(--brand);}
+  .v3d{aspect-ratio:4/3;}
+  .v3d model-viewer{width:100%;height:100%;--poster-color:transparent;}
+  .v3d-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;font-size:13px;color:var(--text-2);}
+
+  /* ---------- Layar penuh viewer ---------- */
+  .vfs-btn{position:absolute;top:8px;right:8px;z-index:3;width:34px;height:34px;border-radius:50%;background:var(--bar);box-shadow:var(--pop-shadow);display:flex;align-items:center;justify-content:center;color:var(--text);}
+  .vfs-on{position:fixed !important;inset:0;z-index:200;width:100vw;height:100vh;height:100dvh;border-radius:0 !important;aspect-ratio:auto !important;background:var(--bg);}
+  .vfs-on .vfs-btn{top:calc(10px + env(safe-area-inset-top,0px));right:10px;}
+  .v360.vfs-on canvas{object-fit:contain;touch-action:none;}
+  .v360.vfs-on .v360-bar{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));}
+
+  @media (min-width:640px){
+    #grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));}
+  }
+  /* ================= FILTER & LAYOUT PC ================= */
+#filters,#result-bar,#active-filters{display:none;}
+.fg{margin:0 0 18px;padding:0 0 18px;border-bottom:1px solid var(--border);}
+.fg h4{font-size:14px;font-weight:700;margin:0 0 10px;}
+.f-cat{display:flex;width:100%;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:9px;font-size:13px;color:var(--text-2);text-align:left;transition:background .2s,color .2s;}
+.f-cat:hover{background:var(--surface);}
+.f-cat.active{background:var(--brand-soft);color:var(--brand);font-weight:600;}
+.f-cat b{font-weight:500;font-size:12px;}
+.fchk{display:flex;align-items:center;gap:10px;padding:6px 2px;font-size:13px;color:var(--text-2);cursor:pointer;}
+.fchk input{width:16px;height:16px;margin:0;accent-color:var(--brand);}
+#f-price{width:100%;accent-color:var(--brand);}
+.price-lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--text-3);margin-top:4px;}
+#f-reset{width:100%;padding:10px;border-radius:9px;background:var(--surface);font-size:13px;font-weight:600;}
+#result-bar{align-items:center;gap:12px;margin-bottom:12px;font-size:13px;color:var(--text-2);}
+#f-sort{margin-left:auto;border:1px solid var(--border);background:var(--card);border-radius:9px;padding:8px 12px;font-size:13px;color:var(--text);}
+#active-filters{flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px;}
+#active-filters:empty{display:none;}
+.af-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--brand);color:var(--brand-fg);font-size:12px;}
+.af-chip svg{width:12px;height:12px;}
+.af-clear{font-size:12px;color:var(--brand);text-decoration:underline;}
+
+@media (min-width:900px){
+  .container{max-width:1360px;padding:0 32px 64px;}
+  #topbar-inner{max-width:1360px;padding:10px 32px;}
+  #page-title{opacity:1 !important;font-size:17px;}
+  /* search selalu terbuka di PC */
+  #search-wrap{width:380px !important;}
+  #search-input{padding:0 4px 0 16px !important;}
+
+  /* ---- Daftar produk: sidebar filter + grid ---- */
+  #view-grid.active{display:grid;grid-template-columns:250px minmax(0,1fr);column-gap:36px;align-items:start;}
+  #category-banner{grid-column:1 / -1;}
+  #chips{display:none;}
+  #filters{display:block;position:sticky;top:76px;margin-top:20px;max-height:calc(100vh - 96px);overflow-y:auto;padding-right:6px;}
+  #grid-main{margin-top:20px;min-width:0;}
+  #result-bar{display:flex;}
+  #active-filters{display:flex;}
+  #grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:22px 20px;}
+  .card{transition:transform .35s cubic-bezier(.4,0,.2,1),box-shadow .35s;}
+  .card:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(20,21,26,.14);}
+  .card .overlay .nama{font-size:13px;}
+
+  /* ---- Detail: foto kiri, info kanan ---- */
+  #view-detail.active{display:grid;grid-template-columns:minmax(0,480px) minmax(0,1fr);gap:56px;align-items:start;margin-top:24px;}
+  .d-left{position:sticky;top:76px;}
+  .d-left .hero-slider,.d-left .hero-ph{max-height:calc(100vh - 250px);min-height:320px;}
+  .d-right{max-width:780px;}
+  .d-right > .eyebrow:first-child{margin-top:0;}
+  .h-title{font-size:28px;}
+  .h-sub{font-size:15px;}
+  .price-row .val{font-size:28px;}
+  .cfg-chip{font-size:13px;}
+  .link-row{max-width:440px;}
+  .link-row a{flex-direction:row;justify-content:center;gap:8px;font-size:13px;padding:12px;transition:background .2s,color .2s;}
+  .link-row a:hover{background:var(--brand-soft);color:var(--brand);}
+  #other-models{flex-wrap:wrap;}
+  .other-chip{width:140px;}
+
+  /* ---- Popup bandingkan: di tengah layar ---- */
+  #modal-overlay{align-items:center;}
+  #modal{border-radius:20px;max-width:560px;max-height:76vh;}
+
+  /* ---- Halaman perbandingan ---- */
+  #compare-table td.label,#compare-table th.label{width:190px;font-size:13px;}
+  #compare-table th{min-width:230px;}
+  #compare-table th .thumb-wrap{width:96px;height:96px;}
+  #compare-table td,#compare-table th{font-size:14px;padding:10px 12px;}
+  #clear-compare{max-width:320px;display:block;margin:20px auto 0;}
+}
+
+.f-cat span{text-align:left;padding-right:8px;line-height:1.3;}
+.f-cat b{flex-shrink:0;}
+.f-more{display:flex;align-items:center;gap:6px;margin-top:4px;padding:8px 10px;font-size:12.5px;font-weight:600;color:var(--brand);}
+.f-more svg{transition:transform .3s;}
+.f-more.open svg{transform:rotate(180deg);}
+
+/* ---------- Best price ---------- */
+.badge-best{position:absolute;top:8px;left:8px;z-index:2;background:var(--brand);color:var(--brand-fg);font-size:10px;font-weight:700;padding:3px 9px;border-radius:999px;box-shadow:0 1px 4px rgba(20,21,26,.18);}
+.best-more{grid-column:1/-1;padding:12px;border-radius:var(--radius);background:var(--brand-soft);color:var(--brand);font-size:13px;font-weight:600;}
+.bp-line{margin:4px 0 0;font-size:13px;font-weight:600;color:var(--brand);}
+.bp-tag{display:inline-block;background:var(--brand);color:var(--brand-fg);font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;margin-right:6px;}
+
+/* Badge best price: label + nominal, dengan tag gambar di kiri */
+.bp-badge{position:absolute;left:16px;bottom:calc(26% + 10px);z-index:2;display:flex;flex-direction:column;box-shadow:0 1px 5px rgba(20,21,26,.2);border-radius:8px;pointer-events:none;}
+.bp-badge .bp-top{background:var(--brand);color:var(--brand-fg);font-size:9px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 10px 2px 26px;border-radius:8px 8px 0 0;white-space:nowrap;}
+.bp-badge .bp-price{background:var(--card);color:var(--brand);font-size:12px;font-weight:700;padding:3px 10px 4px 26px;border-radius:0 0 8px 8px;white-space:nowrap;}
+.bp-badge .bp-img{position:absolute;left:-14px;bottom:-8px;width:36px;height:auto;filter:drop-shadow(0 1px 2px rgba(20,21,26,.25));}
+.hero-slider .bp-badge{bottom:34px;left:22px;}
+
+  #compare-bar button:disabled{opacity:.4;cursor:not-allowed;}
+ 
+/* peringatan lintas kategori */
+.cmp-warn{margin:0 0 12px;padding:10px 14px;border-radius:var(--radius);background:var(--warn-bg);border:1px solid var(--warn-bd);color:var(--warn-tx);font-size:13px;line-height:1.45;}
+ 
+/* ringkasan */
+.cmp-summary{background:var(--brand-soft);border-radius:var(--radius);padding:14px 16px;margin:0 0 14px;}
+.cmp-sum-title{margin:0 0 8px;font-size:14px;font-weight:700;color:var(--brand);}
+.cmp-sum-sub{margin:10px 0 6px;font-size:12.5px;font-weight:600;color:var(--brand);}
+.cmp-summary ul{margin:0;padding-left:18px;font-size:13px;line-height:1.55;color:var(--text);}
+.cmp-summary li{margin-bottom:3px;}
+ 
+/* toolbar: filter + salin */
+.cmp-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;}
+.cmp-seg{display:inline-flex;background:var(--surface);border-radius:999px;padding:3px;}
+.cmp-seg button{padding:7px 14px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--text-2);transition:background .2s,color .2s;}
+.cmp-seg button.active{background:var(--brand);color:var(--brand-fg);}
+#cmp-copy{margin-left:auto;padding:8px 16px;border-radius:999px;background:var(--surface);font-size:12.5px;font-weight:600;}
+#cmp-copy:hover{background:var(--border);}
+#cmp-share{padding:8px 16px;border-radius:999px;background:var(--brand);color:var(--brand-fg);font-size:12.5px;font-weight:600;}
+#cmp-share:hover{opacity:.9;}
+ 
+/* tabel: scroll di dalam kotak supaya header & kolom label bisa menempel */
+.cmp-scroll{overflow:auto;max-height:78vh;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);-webkit-overflow-scrolling:touch;}
+#compare-table{border-collapse:separate;border-spacing:0;}
+#compare-table thead th{position:sticky;top:0;z-index:2;background:var(--bg);padding-top:14px;border-bottom:1px solid var(--border);}
+#compare-table thead th.label{left:0;z-index:3;}
+#compare-table td.label{position:sticky;left:0;z-index:1;background:var(--bg);}
+#compare-table td{word-break:break-word;}
+ 
+/* header produk */
+#compare-table th .model-name{margin:6px 0 0;}
+.cmp-cfg{display:inline-block;margin-top:5px;padding:2px 8px;border-radius:999px;background:var(--brand-soft);color:var(--brand);font-size:10px;font-weight:600;line-height:1.4;}
+.cmp-x{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;color:var(--text-2);}
+.cmp-x:hover{background:var(--border);}
+.cmp-x svg{width:11px;height:11px;}
+ 
+/* judul kelompok di dalam tabel */
+#compare-table tr.cmp-sec td{background:var(--brand-soft);color:var(--brand);font-weight:700;font-size:12px;text-align:left;padding:8px 10px;position:static;}
+ 
+/* sel khusus */
+#compare-table td.cmp-nodata{color:var(--text-3);}
+#compare-table td.cmp-missing{color:var(--text-3);font-size:12px;font-style:italic;}
+#compare-table td.cmp-empty-row{text-align:left;color:var(--text-2);font-size:13px;padding:16px 12px;}
+#compare-table td.cmp-price{font-weight:600;}
+.cmp-delta{display:block;margin-top:2px;font-size:11px;font-weight:400;color:var(--text-3);}
+.cmp-links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 10px;}
+.cmp-link{color:var(--brand);font-size:12px;font-weight:600;text-decoration:underline;}
+#compare-table td ul{margin:0;}
+ 
+@media (min-width:900px){
+  #compare-table th .thumb-wrap{width:96px;height:96px;}
+  .cmp-summary{padding:16px 20px;}
+  .cmp-summary ul{font-size:14px;}
+}
+  
+
+/* =========================================================
+   PERBANDINGAN v2: tanpa scroll bersarang, header mini menempel saat scroll
+   ========================================================= */
+#view-compare{--cmp-lbl:150px;}
+@media (min-width:900px){ #view-compare{--cmp-lbl:200px;} }
+
+.cmp-scroll{overflow:clip;max-height:none;}
+#compare-table{width:100%;table-layout:fixed;min-width:0 !important;}
+#compare-table th{min-width:0;}
+#compare-table thead th{position:relative;}
+#compare-table thead th.label,#compare-table td.label{position:static;width:auto;}
+#compare-table td{overflow-wrap:anywhere;word-break:normal;}
+#compare-table td.label{font-size:12.5px;}
+
+/* header mini: tetap ada foto + nama + harga sebagai acuan saat tabel di-scroll */
+.cmp-mini-wrap{position:sticky;top:var(--tb,65px);z-index:20;height:0;}
+.cmp-mini{
+  position:absolute;left:1px;right:1px;top:0;display:grid;align-items:center;
+  background:var(--bar);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--border);border-radius:0 0 var(--radius) var(--radius);
+  box-shadow:0 8px 18px rgba(20,21,26,.10);
+  opacity:0;transform:translateY(-8px);pointer-events:none;
+  transition:opacity .2s ease,transform .2s ease;
+}
+.cmp-mini.show{opacity:1;transform:none;pointer-events:auto;cursor:pointer;}
+.cmp-mini-item{display:flex;align-items:center;gap:8px;padding:6px 8px;min-width:0;}
+.cmp-mini .thumb-wrap{position:relative;width:34px;height:34px;flex:none;border-radius:8px;overflow:hidden;background:var(--surface);}
+.cmp-mini .thumb-wrap img,.cmp-mini .thumb-wrap .ph-icon{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:flex;align-items:center;justify-content:center;}
+.cmp-mini-txt{min-width:0;display:flex;flex-direction:column;line-height:1.25;}
+.cmp-mini-txt b{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cmp-mini-txt span.cfg{color:var(--brand);font-weight:600;font-size:10px;}
+@media (max-width:639px){ .cmp-mini .thumb-wrap{width:28px;height:28px;border-radius:7px;} .cmp-mini-item{gap:6px;padding:6px;} .cmp-mini-txt b{font-size:11px;} }
+.cmp-mini-txt span{font-size:10.5px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cmp-mini-txt span.best{color:var(--brand);font-weight:600;}
+@media (prefers-reduced-motion:reduce){.cmp-mini{transition:none;}}
+
+/* ponsel: nama spesifikasi di atas nilai, tiap produk dapat lebar penuh 1/N */
+#compare-table tr.cmp-lbl td{background:var(--lbl-bg);color:var(--text-2);font-size:11.5px;font-weight:600;text-align:left;padding:7px 8px 2px;border-bottom:0;}
+#compare-table tr.cmp-lbl + tr td{padding-top:3px;}
+#compare-table tr.cmp-sec td{position:static;}
+
+/* ringkasan bisa dilipat */
+details.cmp-summary > summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;margin:0 0 8px;}
+details.cmp-summary > summary::-webkit-details-marker{display:none;}
+details.cmp-summary > summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--brand);border-bottom:2px solid var(--brand);transform:rotate(45deg);margin:-3px 4px 0 0;transition:transform .2s;}
+details.cmp-summary[open] > summary::after{transform:rotate(-135deg);margin-top:3px;}
+details.cmp-summary:not([open]) > summary{margin:0;}
+
+/* ---------- Mode gelap: penyesuaian kecil ---------- */
+:root[data-theme="dark"] .card:hover{box-shadow:0 12px 26px rgba(0,0,0,.5);}
+:root[data-theme="dark"] .cmp-mini{box-shadow:0 8px 18px rgba(0,0,0,.45);}
+
+/* ---------- Toast kecil (link disalin, dll.) ---------- */
+#toast{
+  position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:300;
+  transform:translate(-50%,12px);max-width:calc(100vw - 32px);
+  padding:10px 18px;border-radius:999px;background:var(--text);color:var(--bg);
+  font-size:13px;font-weight:500;box-shadow:0 6px 20px rgba(20,21,26,.25);
+  opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;
+}
+#toast.show{opacity:1;transform:translate(-50%,0);}
+
+/* =========================================================
+   KERANJANG PENAWARAN
+   ========================================================= */
+.qt-wrap{max-width:860px;margin:16px auto 0;}
+.qt-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:14px;}
+.qt-card h3{margin:0 0 12px;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.qt-card h3 small{font-size:12px;font-weight:500;color:var(--text-3);}
+.qt-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;}
+@media (max-width:639px){.qt-grid{grid-template-columns:1fr;}}
+.qt-f{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--text-2);font-weight:600;min-width:0;}
+.qt-f input,.qt-f select,.qt-f textarea{height:40px;border:1px solid var(--border);border-radius:9px;padding:0 12px;font-size:14px;background:var(--bg);color:var(--text);font-weight:400;width:100%;min-width:0;}
+.qt-f textarea{height:auto;min-height:72px;padding:10px 12px;resize:vertical;line-height:1.4;}
+.qt-f.full{grid-column:1/-1;}
+.qt-hint{margin:6px 0 0;font-size:12px;color:var(--text-2);}
+.qt-hint b{color:var(--brand);}
+.qt-chk{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-2);margin-top:10px;cursor:pointer;}
+.qt-chk input{width:16px;height:16px;margin:0;accent-color:var(--brand);}
+
+.qt-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);}
+.qt-item:first-of-type{padding-top:0;}
+.qt-item:last-child{border-bottom:0;padding-bottom:0;}
+.qt-item .thumb-wrap{position:relative;width:64px;height:64px;flex:none;border-radius:10px;overflow:hidden;background:var(--surface);}
+.qt-item .thumb-wrap img,.qt-item .thumb-wrap .ph-icon{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:flex;align-items:center;justify-content:center;}
+.qt-info{flex:1;min-width:0;}
+.qt-top{display:flex;align-items:flex-start;gap:8px;}
+.qt-top > div{flex:1;min-width:0;}
+.qt-name{margin:0;font-size:14px;font-weight:600;line-height:1.3;}
+.qt-sub{margin:2px 0 0;font-size:12px;color:var(--text-2);}
+.qt-del{flex:none;width:28px;height:28px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;color:var(--text-2);}
+.qt-del:hover{background:var(--border);}
+.qt-del svg{width:14px;height:14px;}
+.qt-fields{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,.9fr) minmax(0,1.2fr);gap:8px;margin-top:10px;align-items:end;}
+@media (max-width:479px){.qt-fields{grid-template-columns:1fr 1fr;} .qt-fields .qt-f.qty{grid-column:1/-1;}}
+.qt-f.sm input{height:36px;font-size:13px;padding:0 10px;}
+.qt-qty{display:flex;align-items:stretch;height:36px;border:1px solid var(--border);border-radius:9px;overflow:hidden;background:var(--bg);}
+.qt-qty button{width:36px;flex:none;font-size:16px;font-weight:600;background:var(--surface);color:var(--text);}
+.qt-qty button:hover{background:var(--border);}
+.qt-qty input{border:none !important;border-radius:0 !important;height:100% !important;text-align:center;flex:1;min-width:0;padding:0 !important;font-size:14px;background:transparent !important;}
+.qt-line{margin:10px 0 0;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--text-2);}
+.qt-line b{font-size:14px;color:var(--text);}
+.qt-links{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
+.qt-links button{font-size:11.5px;font-weight:600;color:var(--brand);background:var(--brand-soft);padding:4px 10px;border-radius:999px;}
+
+.qt-sum{display:flex;flex-direction:column;gap:6px;}
+.qt-sum-row{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--text-2);}
+.qt-sum-row span:last-child{color:var(--text);font-weight:500;text-align:right;}
+.qt-sum-row.neg span:last-child{color:var(--text-2);}
+.qt-sum-row.total{margin-top:6px;padding-top:10px;border-top:1px solid var(--border);font-size:16px;font-weight:700;color:var(--text);}
+.qt-sum-row.total span:last-child{color:var(--brand);font-weight:700;}
+
+.qt-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;}
+.qt-btn{display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 8px;border-radius:12px;background:var(--surface);font-size:13px;font-weight:600;color:var(--text);transition:background .2s;}
+.qt-btn:hover{background:var(--border);}
+.qt-btn.primary{background:var(--brand);color:var(--brand-fg);}
+.qt-btn.primary:hover{opacity:.92;background:var(--brand);}
+.qt-foot{display:flex;gap:8px;margin-bottom:24px;}
+.qt-foot .qt-btn{flex:1;}
+.qt-btn.danger{color:#c0392b;}
+.qt-empty{text-align:center;padding:56px 16px;color:var(--text-2);font-size:14px;line-height:1.5;}
+.qt-empty .qt-btn{display:inline-flex;margin-top:14px;padding:12px 22px;}
+.qt-empty svg{color:var(--text-3);margin-bottom:8px;}
+
+/* ---------- Area cetak penawaran ---------- */
+#print-area{display:none;}
+#print-area{color:#14151a;background:#fff;font-family:'Inter',-apple-system,'Segoe UI',Roboto,sans-serif;font-size:12px;line-height:1.45;}
+.pa-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding-bottom:12px;border-bottom:3px solid #364fab;margin-bottom:16px;}
+.pa-brand{font-size:24px;font-weight:800;letter-spacing:1.5px;color:#364fab;}
+.pa-brand small{display:block;font-size:11px;font-weight:500;letter-spacing:.3px;color:#6b7280;margin-top:2px;}
+.pa-title{text-align:right;}
+.pa-title h1{margin:0;font-size:18px;letter-spacing:.5px;}
+.pa-title p{margin:2px 0 0;font-size:12px;color:#444;}
+.pa-two{display:flex;gap:24px;margin-bottom:16px;}
+.pa-two > div{flex:1;min-width:0;}
+.pa-lbl{font-size:10px;font-weight:700;color:#364fab;text-transform:uppercase;letter-spacing:.06em;margin:0 0 3px;}
+.pa-two p{margin:0 0 1px;}
+#print-area table{width:100%;border-collapse:collapse;margin-bottom:12px;}
+#print-area th{background:#eef0f9;color:#2a3d87;font-size:11px;text-align:left;padding:7px 8px;border:1px solid #d5d9ea;}
+#print-area td{padding:8px;border:1px solid #d5d9ea;vertical-align:top;font-size:12px;}
+#print-area td.r,#print-area th.r{text-align:right;white-space:nowrap;}
+#print-area td.c,#print-area th.c{text-align:center;}
+.pa-prod{display:flex;gap:10px;align-items:flex-start;}
+.pa-prod img{width:44px;height:44px;object-fit:cover;border-radius:6px;flex:none;border:1px solid #e6e8ee;}
+.pa-prod b{display:block;font-size:12.5px;}
+.pa-prod span{display:block;color:#555;font-size:11px;}
+.pa-tot{margin-left:auto;width:55%;}
+.pa-tot .row{display:flex;justify-content:space-between;gap:12px;padding:3px 0;font-size:12px;}
+.pa-tot .row.t{border-top:2px solid #364fab;margin-top:4px;padding-top:7px;font-size:15px;font-weight:700;color:#364fab;}
+.pa-note{margin-top:14px;padding:10px 12px;border:1px solid #d5d9ea;border-radius:8px;background:#fafbfd;font-size:11.5px;white-space:pre-wrap;}
+.pa-foot{margin-top:18px;padding-top:10px;border-top:1px solid #d5d9ea;font-size:10.5px;color:#555;}
+.pa-sign{display:flex;justify-content:flex-end;margin-top:26px;}
+.pa-sign div{width:200px;text-align:center;font-size:12px;}
+.pa-sign .line{height:56px;border-bottom:1px solid #14151a;margin-bottom:4px;}
+@media print{
+  @page{size:A4;margin:14mm;}
+  html,body{background:#fff !important;height:auto !important;overflow:visible !important;}
+  #topbar,.container,#modal-overlay,#toast{display:none !important;}
+  #print-area{display:block !important;}
+  #print-area tr{page-break-inside:avoid;}
+  #print-area *{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+}
+  /* ---------- Lindungi gambar ---------- */
+img{pointer-events:none;-webkit-user-drag:none;user-select:none;-webkit-touch-callout:none;}
+.card,.hero-slider,.hero-ph,#gallery,.thumb-wrap,.other-chip,.v360,.v3d{-webkit-touch-callout:none;}
+
+/* ---------- Mode lihat (link bagikan) ---------- */
+body.terbatas #search-wrap,
+body.terbatas #quote-icon,
+body.terbatas #compare-icon,
+body.terbatas #category-banner,
+body.terbatas #filters,
+body.terbatas #chips,
+body.terbatas #result-bar,
+body.terbatas #active-filters,
+body.terbatas #compare-bar,
+body.terbatas .cmp-toggle,
+body.terbatas .qt-add,
+body.terbatas #detail-quote-btn,
+body.terbatas #detail-share-btn,
+body.terbatas #cmp-share,
+body.terbatas #detail-compare-btn{display:none !important;}
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <div id="topbar-inner">
+    <button id="back-btn" class="icon-btn" aria-label="Kembali"></button>
+    <span id="page-title">Katalog Elitech</span>
+    <button id="quote-icon" class="icon-btn" aria-label="Keranjang penawaran" title="Keranjang penawaran">
+      <span id="quote-badge"></span>
+    </button>
+    <button id="compare-icon" class="icon-btn" aria-label="Bandingkan">
+      <span id="compare-badge"></span>
+    </button>
+    <div id="search-wrap">
+      <input id="search-input" type="text" placeholder="Cari produk...">
+      <button id="search-toggle" class="icon-btn" aria-label="Cari"></button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+  <div id="view-grid" class="view active">
+    <div id="category-banner">
+      <div>
+        <p class="eyebrow">#Kategori pilihan</p>
+        <p class="title">Alat kesehatan</p>
+      </div>
+      <div class="icons" id="banner-icons"></div>
+    </div>
+
+    <aside id="filters">
+      <div class="fg">
+        <h4>Kategori</h4>
+        <div id="f-cats"></div>
+      </div>
+      <div class="fg">
+        <h4>Harga mulai dari</h4>
+        <input type="range" id="f-price" min="0" max="100000000" step="1000000" value="100000000">
+        <div class="price-lbl"><span>Rp 0</span><span id="f-price-val">Semua</span></div>
+      </div>
+      <div class="fg">
+        <h4>Kelengkapan</h4>
+        <label class="fchk"><input type="checkbox" data-flag="brosur">Ada brosur</label>
+        <label class="fchk"><input type="checkbox" data-flag="nie">Ada NIE</label>
+        <label class="fchk"><input type="checkbox" data-flag="inaproc">Ada link Inaproc</label>
+        <label class="fchk"><input type="checkbox" data-flag="spek">Ada spesifikasi detail</label>
+        <label class="fchk"><input type="checkbox" data-flag="v360">Ada foto 360°</label>
+        <label class="fchk"><input type="checkbox" data-flag="v3d">Ada model 3D</label>
+      </div>
+      <button id="f-reset">Reset filter</button>
+    </aside>
+
+    <div id="grid-main">
+      <div id="chips"></div>
+
+      <div id="result-bar">
+        <span id="result-count"></span>
+        <select id="f-sort">
+          <option value="default">Urutan default</option>
+          <option value="name">Nama A–Z</option>
+          <option value="low">Harga terendah</option>
+          <option value="high">Harga tertinggi</option>
+        </select>
+      </div>
+      <div id="active-filters"></div>
+
+      <div id="compare-bar">
+        <span id="compare-count"></span>
+        <button id="compare-view-btn">Lihat perbandingan</button>
+      </div>
+
+      <div id="grid"></div>
+    </div>
+  </div>
+
+  <div id="view-detail" class="view"></div>
+
+  <div id="view-compare" class="view"></div>
+
+  <div id="view-quote" class="view"></div>
+
+</div>
+
+<div id="modal-overlay">
+  <div id="modal">
+    <div id="modal-header">
+      <h3>Pilih produk untuk dibandingkan</h3>
+      <button id="modal-close" class="icon-btn"></button>
+    </div>
+    <input id="modal-search" type="text" placeholder="Cari produk...">
+    <div id="modal-list"></div>
+    <div id="modal-footer">
+      <button id="modal-confirm">Lihat perbandingan</button>
+    </div>
+  </div>
+</div>
+
+<div id="print-area"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =========================================================
+   KONFIGURASI
+   ========================================================= */
+const API_BASE = 'https://script.google.com/macros/s/AKfycbz4Utk0z-v51DjISlUNiDxXL6QVKLxtr6Crxw4QhJleuQcdHB_E1KDBjpOw70JIiUSP/exec';
+
+  /* ---------- Kode akses staf ---------- */
+const KUNCI_KEY = 'elitech_kunci_v1';
+function kunciRead(){ try { return localStorage.getItem(KUNCI_KEY) || ''; } catch(e){ return ''; } }
+function kunciWrite(v){ try { localStorage.setItem(KUNCI_KEY, v); } catch(e){} }
+function kunciMinta(salah){
+  const v = window.prompt((salah ? 'Kode akses salah. ' : '') + 'Masukkan kode akses katalog:');
+  const t = v ? v.trim() : '';
+  if(t) kunciWrite(t);
+  return t;
+}
+// URL API untuk staf (selalu menyertakan kode akses)
+function apiUrl(action, extra){
+  return API_BASE + '?action=' + action + '&k=' + encodeURIComponent(kunciRead()) + (extra || '');
+}
+
+function parseLihat_(){
+  const m = String(location.hash || '').match(/^#lihat\/(T[0-9a-f]{32})$/);
+  return m ? { token: m[1] } : null;
+}
+const MODE_LIHAT = parseLihat_();
+if (MODE_LIHAT) document.body.classList.add('terbatas');
+
+/* =========================================================
+   ICON SET (flat SVG, tanpa dependensi font eksternal)
+   ========================================================= */
+const ICONS = {
+  search: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>',
+  back: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+  compare: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h13M7 7l3-3M7 7l3 3M17 17H4M17 17l-3-3M17 17l-3 3"/></svg>',
+  share: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>',
+  chevron: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+  doc: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg>',
+  cert: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M9 14.5L7.5 21 12 18.5 16.5 21 15 14.5"/></svg>',
+  link: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.5-1.5"/></svg>',
+  close: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>',
+  box: '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>',
+  photo: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg>',
+  rotate: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>',
+  cube: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>',
+  quote: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 11h6M9 15h4"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  print: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+};
+function icon(name){ return ICONS[name] || ''; }
+
+// Fallback saat <img> gagal dimuat (404/expired). Dibuat sebagai fungsi
+// bernama, BUKAN HTML mentah di atribut onerror="...", karena SVG ikon
+// memuat tanda kutip ganda yang akan memutus atribut itu.
+function handleImgError(imgEl, wrapperTag){
+  const div = document.createElement(wrapperTag || 'div');
+  div.className = imgEl.className === 'hero-img' ? 'hero-ph' : 'ph-icon';
+  div.innerHTML = icon('box');
+  imgEl.replaceWith(div);
+}
+
+/* =========================================================
+   STATE
+   ========================================================= */
+let masterProducts = [];   // SEMUA produk, dimuat sekali, sudah di-index untuk pencarian
+let byId = {};             // id -> produk (akses instan tanpa ke server)
+let famMap = {};           // keluarga produk: kunci -> { members, title, min, max, ... }
+let navDepth = 0;          // berapa langkah dari grid (detail=1, detail->model lain=2, dst)
+let gridScroll = 0;        // posisi scroll grid, dipulihkan saat kembali
+let allProducts = [];      // hasil filter/pencarian yang sedang tampil di grid
+let activeCategory = 'semua';
+let searchTerm = '';
+let compareSet = new Set(); 
+const BEST_LIMIT = 8;      // jumlah produk best price yang tampil sebelum "lihat lainnya"
+let bestExpanded = false;
+let modalConfirmTargetId = null;
+let popupAddedId = null; 
+let cmpItems = [];          // produk yang sedang dibandingkan
+let cmpOnlyDiff = true;     // true = tampilkan hanya baris yang berbeda
+let SHELL_URL = '';         // alamat halaman shell (dikirim shell); dipakai untuk link bagikan
+
+const el = id => document.getElementById(id);
+
+/* =========================================================
+   FETCH DATA
+   ========================================================= */
+// action=all membawa data LENGKAP (detail, varian, spek), jadi klik produk
+// tidak perlu menunggu server lagi. Kalau backend belum diperbarui, jatuh
+// balik ke action=list (data ringkas) dan detail diambil per klik.
+// Hasilnya disimpan di localStorage: kunjungan berikutnya tampil instan,
+// data terbaru diambil di belakang layar.
+const CACHE_KEY = 'elitech_katalog_v1';
+
+function isCatalogText(txt){
+  try { return Array.isArray(JSON.parse(txt)); } catch(e){ return false; }
+}
+async function fetchCatalogText(){
+  for(let attempt = 0; attempt < 3; attempt++){
+    if(!kunciRead() && !kunciMinta(attempt > 0)) throw new Error('Kode akses diperlukan');
+    let txt = await (await fetch(apiUrl('all'))).text();
+    if(isCatalogText(txt)) return txt;
+    if(/AKSES_DITOLAK/.test(txt)){ kunciWrite(''); continue; }      // kode salah -> minta lagi
+    txt = await (await fetch(apiUrl('list'))).text();                 // cadangan backend lama
+    if(isCatalogText(txt)) return txt;
+    throw new Error('Respon server tidak valid');
+  }
+  throw new Error('Kode akses salah');
+}
+function cacheRead(){ try { return localStorage.getItem(CACHE_KEY); } catch(e){ return null; } }
+function cacheWrite(txt){ try { localStorage.setItem(CACHE_KEY, txt); } catch(e){} }
+
+async function loadDetail(id){
+  const res = await fetch(apiUrl('detail', '&id=' + encodeURIComponent(id)));
+  return res.json();
+}
+
+async function loadCompare(ids){
+  const res = await fetch(apiUrl('compare', '&ids=' + encodeURIComponent(ids.join(','))));
+  const data = await res.json();
+  return Array.isArray(data) ? data : [];
+}
+
+async function buatLinkServer_(tipe, ids, utama, hari){
+  const url = apiUrl('buatlink',
+    '&tipe=' + encodeURIComponent(tipe) +
+    '&ids=' + encodeURIComponent(ids.join(',')) +
+    '&utama=' + encodeURIComponent(utama || '') +
+    '&hari=' + (hari || 30));
+  const r = await (await fetch(url)).json();
+  if(!r || r.error) throw new Error(r && r.error || 'GAGAL');
+  return (SHELL_URL || (location.origin + location.pathname)) + '#lihat/' + r.token;
+}
+
+  async function shareProduct(p){
+  const title = (p._famTitle || p.namaDasar || 'Produk Elitech') + (p._label && p._label !== 'STANDARD' ? ' ' + p._label : '');
+  let url;
+  try {
+    showToast('Membuat link…');
+    const f = famMap[p._fam];
+    url = await buatLinkServer_('produk', f ? f.members.map(m => m.id) : [p.id], p.id, 30);
+  } catch (err) {
+    showToast('Gagal membuat link. Periksa koneksi / kode akses.');
+    return;
+  }
+  if (navigator.share){
+    try {
+      await navigator.share({ title: title, text: title + ' (Elitech)', url: url });
+      return;
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+    }
+  }
+  const ok = await copyText(url);
+  showToast(ok ? 'Link produk disalin' : 'Tidak bisa menyalin. Salin dari kolom alamat.');
+}
+
+  async function cmpCopy_(text, btn){
+  const label = btn.textContent;
+  btn.textContent = 'Membuat link…';
+  let isi = String(text);
+  try {
+    const url = await buatLinkServer_('banding', cmpItems.map(m => m.id), cmpItems[0].id, 30);
+    isi += '\n\nLihat perbandingan lengkap: ' + url;
+  } catch (e) { /* tetap salin ringkasan tanpa link */ }
+  const ok = await copyText(isi);
+  btn.textContent = ok ? 'Tersalin' : 'Gagal menyalin';
+  setTimeout(() => { btn.textContent = label; }, 1500);
+}
+
+  async function cmpShare_(text){
+  const dasar = String(text).split('\n\nKatalog:')[0];
+  let pesan = dasar;
+  try {
+    showToast('Membuat link…');
+    const url = await buatLinkServer_('banding', cmpItems.map(m => m.id), cmpItems[0].id, 30);
+    pesan += '\n\nLihat perbandingan lengkap: ' + url;
+  } catch (e) { showToast('Link gagal dibuat, ringkasan dikirim tanpa link'); }
+  if (navigator.share){
+    try { await navigator.share({ title: 'Perbandingan Produk Elitech', text: pesan }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  window.open('https://wa.me/?text=' + encodeURIComponent(pesan), '_blank', 'noopener');
+}
+
+  async function qLinkUrl_(){
+  const seen = new Set(), ids = [];
+  Q.items.forEach(it => {
+    const p = byId[it.id];
+    if(!p) return;
+    const f = famMap[p._fam];
+    (f ? f.members.map(m => m.id) : [p.id]).forEach(id => {
+      if(!seen.has(id)){ seen.add(id); ids.push(id); }
+    });
+  });
+  if(!ids.length) return '';
+  const akhir = dateOfIso(qValidIso()) || new Date();
+  const hari = Math.max(1, Math.ceil((akhir.getTime() - Date.now()) / 86400000) + 1);
+  return buatLinkServer_('daftar', ids.slice(0, 40), ids[0], hari);
+}
+
+async function qTextLengkap_(){
+  let link = '';
+  if (Q.linkProduk){
+    try { showToast('Membuat link…'); link = await qLinkUrl_(); }
+    catch (e) { showToast('Link gagal dibuat, teks dikirim tanpa link'); }
+  }
+  return qText(link);
+}
+
+  function qText(link){
+  qEnsure();
+  const c = qCalc();
+  const L = [];
+  L.push('*PENAWARAN ELITECH*');
+  L.push('No: ' + Q.no);
+  L.push('Tanggal: ' + fmtDate(Q.date));
+  L.push('Berlaku s/d: ' + fmtDate(qValidIso()));
+  if (Q.kepada) L.push('Kepada: ' + Q.kepada + (Q.up ? ' (UP: ' + Q.up + ')' : ''));
+  if (Q.sales) L.push('Dari: ' + Q.sales + (Q.kontak ? ' (' + Q.kontak + ')' : ''));
+  L.push('');
+  c.lines.forEach((l, i) => {
+    L.push((i + 1) + '. ' + l.name + (l.tipe ? ' - ' + l.tipe : ''));
+    if (l.model && l.model.toUpperCase() !== l.name.toUpperCase()) L.push('   ' + l.model);
+    let r = '   ' + l.qty + ' x ' + rupiah(l.price);
+    if (l.disc > 0) r += ' (diskon ' + l.disc + '%)';
+    L.push(r + ' = ' + rupiah(l.total));
+  });
+  L.push('');
+  qSummaryRows(c).forEach(r => L.push(r[2] === 'total' ? '*' + r[0] + ': ' + r[1] + '*' : r[0] + ': ' + r[1]));
+  if (Q.ppn === 'none') L.push('(harga belum termasuk PPN)');
+  if (Q.catatan.trim()){ L.push(''); L.push('Catatan: ' + Q.catatan.trim()); }
+  if (link){ L.push(''); L.push('Detail produk: ' + link); }
+  L.push('');
+  L.push('Terima kasih.');
+  return L.join('\n');
+}
+
+  
+
+  
+/* =========================================================
+   HELPERS
+   ========================================================= */
+function rupiah(n){ return 'Rp ' + Math.round(n).toLocaleString('id-ID'); }
+const BEST_TAG_SRC = 'assets/BEST_PRICE.png';
+
+/* ---------- Mode Presentasi: sembunyikan best price ---------- */
+let PRESENTASI = false;
+const bestOf  = x => PRESENTASI ? 0 : (Number(x && x.hargaBest) || 0);   // best price satu varian
+const famBest = f => PRESENTASI ? 0 : (f.best || 0);                      // best price terendah satu keluarga
+function bestBadgeHtml(prefix, nominal){
+  return `<div class="bp-badge">
+    <span class="bp-top">Best price</span>
+    <span class="bp-price">${prefix}${rupiah(nominal)}</span>
+    <img class="bp-img" src="${BEST_TAG_SRC}" alt="" onerror="this.style.display='none'">
+  </div>`;
+}
+function priceRange(p){
+  return p.hargaMin === p.hargaMax ? rupiah(p.hargaMin) : rupiah(p.hargaMin) + ' - ' + rupiah(p.hargaMax);
+}
+function thumbHtml(url){
+  if(url) return `<img src="${url}" alt="" loading="lazy" onerror="this.parentElement.innerHTML=iconBoxOnly()">`;
+  return iconBoxOnly();
+}
+function iconBoxOnly(){
+  return `<div class="ph-icon">${icon('box')}</div>`;
+}
+
+/* ---------- Toast kecil ---------- */
+let toastTimer = null;
+function showToast(msg){
+  const t = el('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* =========================================================
+   PENCARIAN PINTAR
+   - normalisasi: "pra-one" = "pra one" = "PRAONE"
+   - sinonim dari sheet SINONIM (field p.kata, dipisah titik koma)
+   - awalan, typo 1 huruf, dan cadangan cocok-sebagian
+   ========================================================= */
+const compact = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const tokens  = s => String(s || '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+
+function lev(a, b){
+  if (Math.abs(a.length - b.length) > 1) return 2;
+  const dp = Array.from({length: a.length + 1}, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++)
+      dp[i][j] = Math.min(dp[i-1][j] + 1, dp[i][j-1] + 1,
+                          dp[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return dp[a.length][b.length];
+}
+
+// Pengelompokan varian: nama model dipotong di kata konfigurasi pertama
+// ("SONOTRAX MED-01 WITH TROLLEY UPS" -> induk "SONOTRAX MED-01", konfigurasi "WITH TROLLEY UPS").
+// BASIC ikut jadi kata konfigurasi, supaya "DS-PRO100 BASIC" satu keluarga dengan
+// "DS-PRO100 LITE / STANDARD / WITH TROLLEY".
+const FAMILY_PREFIX = ['MOL-02', 'BT-100', 'MFV-01', 'PROMAX'];
+
+// Aturan khusus: bagian nama yang cocok dengan regex = nama keluarga.
+const FAMILY_RULES = [
+  // PREMIERE-0n FOR <spesialisasi>, berhenti sebelum WITH atau sebelum nama yang terulang
+  /^PREMIERE-0\d\s+FOR\s+.+?(?=\s+PREMIERE-0\d|\s+WITH\b|$)/i,
+  // CMS-600 PLUS dipisah per jenis probe
+  /^CMS-600 PLUS (?:CONVEX & LINEAR PROBE|CONVEX & RECTAL PROBE|CONVEX PROBE)/i,
+  // PRA-ONE versi multi-probe dipisah dari versi CONVEX saja
+  /^PRA-ONE CONVEX, LINEAR, PHASED ARRAY, TRANSVAGINAL PROBE/i,
+];
+const CONFIG_SPLIT = /\s+(?:FOR\b|WITH\b|DENGAN\b|BASIC\b|LITE\b|STANDARD\b|LUX\b|W\/|\+(?=\S)|\d+\s*FHR)/i;
+const cleanName = s => String(s || '').replace(/\s+/g, ' ').trim();
+
+function buildFamilyMeta(f){
+  const ms = f.members;
+  const base = ms[0]._base;
+  // nama jenis ("FETAL MONITOR") hanya dipercaya kalau berasal dari kolom nama produk, bukan cadangan nama model
+  const withF = ms.find(m => compact(m.namaDasar) !== compact(m.model));
+  const jenis = withF ? cleanName(withF.namaDasar) : '';
+  const good = jenis && compact(jenis).includes(compact(base));
+  f.title = good ? jenis : base;
+  f.jenis = jenis;
+  f.sub   = (jenis && !good) ? jenis : '';
+  ms.sort((a, b) => (b._label === 'STANDARD') - (a._label === 'STANDARD'));
+  f.rep   = ms.find(m => m._label === 'STANDARD') || ms[0];
+  const mins = ms.map(m => m.hargaMin).filter(h => h > 0);
+  const maxs = ms.map(m => m.hargaMax).filter(h => h > 0);
+  f.min = mins.length ? Math.min(...mins) : 0;
+  f.max = maxs.length ? Math.max(...maxs) : 0;
+  f.thumb = f.rep.thumbnail || (ms.find(m => m.thumbnail) || {}).thumbnail || '';
+  const bests = ms.map(m => m.hargaBest).filter(h => h > 0);
+  f.best = bests.length ? Math.min(...bests) : 0;
+  ms.forEach(m => { m._famTitle = f.title; });
+  const seen = {};
+  ms.forEach(m => { seen[m._label] = (seen[m._label] || 0) + 1; });
+  ms.forEach(m => { if (seen[m._label] > 1) m._label += ' (' + m.kode + ')'; });
+}
+
+// Singkatan kode kategori -> nama lengkap. Kategori yang tidak ada di daftar (mis. "RGB") dibiarkan apa adanya.
+const CAT_NAMES = {
+  AK:  'ANTROPOMETRI KIT',
+  AR:  'PORTABLE AIR COMPRESSOR',
+  AS:  'AIR STERILIZER & PURIFIER',
+  BP:  'BLOOD PRESSURE & SPO2 MONITOR',
+  DU:  'DENTAL UNIT',
+  EC:  'ELECTROCARDIOGRAPH',
+  FT:  'FETAL DOPPLER & FETAL MONITOR',
+  FV:  'X-RAY FILM VIEWER',
+  IC:  'INFANT CARE',
+  IS:  'INFUSION & SYRINGE PUMP',
+  LE:  'LAMPU OPERASI DAN PERIKSA',
+  NB:  'NEBULIZER',
+  OC:  'OXYGEN CONCENTRATOR',
+  OX:  'PULSE OXIMETER',
+  PM:  'PATIENT MONITOR',
+  SP:  'SPIROMETER',
+  ST:  'STERILISATOR & UV STERILIZER',
+  SM:  'SUCTION MACHINE',
+  TM:  'THERMOMETER',
+  US:  'ULTRASONOGRAPH (USG)',
+  ACS: 'AKSESORIS',
+  NST: 'SIMULATOR',
+};
+function catLabel(k){
+  const s = String(k || '').trim();
+  return CAT_NAMES[s.toUpperCase()] || s;
+}
+
+function indexProduct(p){
+  p.hargaBest = Number(p.hargaBest) || 0;
+  p.kategori = catLabel(p.kategori || p.kodePrefix || '');   // singkatan -> nama lengkap (ikut terbaca pencarian)
+  const kws = String(p.kata || '').split(/[;\n]/).map(s => s.trim()).filter(Boolean);
+  p._kw     = kws.map(compact).filter(Boolean);
+  p._hay    = compact([p.namaDasar, p.model, p.kategori, p.kode].join(' '));
+  p._modelC = compact(p.model);
+  const nm = cleanName(p.model);
+  const pre = FAMILY_PREFIX
+    .filter(x => nm.toUpperCase().startsWith(x.toUpperCase()))
+    .sort((a, b) => b.length - a.length)[0];
+  
+  let rule = null;
+  for (const r of FAMILY_RULES) { const m = nm.match(r); if (m) { rule = m[0].trim(); break; } }
+  
+  p._base  = rule || pre || nm.split(CONFIG_SPLIT)[0].trim() || nm;
+  let rest = nm.slice(p._base.length).trim();
+  // buang pengulangan nama seri (PREMIERE-0n ... sampai WITH / akhir teks)
+  rest = rest.replace(/^PREMIERE-0\d\b.*?(?=\bWITH\b|$)/i, '').trim();
+  rest = rest.replace(p._base, '').trim();
+  p._label = (rest || 'STANDARD').toUpperCase();
+  p._fam    = compact((p.kategori || '') + '|' + p._base);
+  p._tok    = [...new Set(tokens([p.namaDasar, p.model, p.kategori, p.kode, kws.join(' ')].join(' ')))];
+  return p;
+}
+
+function matchScore(p, q, relaxed){
+  const qc = compact(q);
+  if (!qc) return 0;
+  if (p._modelC === qc)                                   return 130;
+  if (p._modelC.startsWith(qc))                           return 120;
+  if (p._kw.includes(qc))                                 return 110;
+  if (qc.length >= 3 && p._hay.includes(qc))              return 100;
+  if (qc.length >= 3 && p._kw.some(k => k.includes(qc)))  return 80;
+
+  const qt = tokens(q);
+  if (!qt.length) return 0;
+  const hit = t =>
+    p._tok.some(pt => pt.startsWith(t) || (t.length >= 3 && pt.includes(t))) ? 1 :
+    (t.length >= 4 && p._tok.some(pt => lev(t, pt) <= 1)) ? 0.6 : 0;
+  const hs = qt.map(hit);
+  const n  = hs.filter(Boolean).length;
+  if (n === qt.length) return 40 + 10 * hs.reduce((a, b) => a + b, 0) / qt.length;
+  if (relaxed && n > 0) return 10 + n;
+  return 0;
+}
+
+/* =========================================================
+   LINK LANGSUNG (deep link) + LAPOR HALAMAN KE SHELL
+   Path yang dikenal:
+     ''                    -> daftar produk (grid)
+     'produk/<id>'         -> detail produk (id di-encodeURIComponent)
+   ========================================================= */
+// Beri tahu shell halaman apa yang sedang dibuka, supaya hash URL shell selalu bisa dibagikan.
+function reportNav(path){
+  if (window.parent !== window) window.parent.postMessage({ __elitechNav: { path: path || '' } }, '*');
+}
+const detailPath = id => 'produk/' + encodeURIComponent(id);
+
+// Alamat yang dibagikan: selalu alamat shell (supaya tema, mode presentasi, dan badge ikut jalan).
+function shareUrl(id){
+  const base = SHELL_URL || (location.origin + location.pathname);
+  return base + '#katalog/' + detailPath(id);
+}
+
+// Dipanggil dari pesan shell {__elitech:'goto', path} atau dari hash sendiri saat dibuka tanpa shell.
+function gotoPath(path){
+  path = String(path || '');
+  const m = path.match(/^produk\/(.+)$/);
+  if (!m){ goHome(); return; }
+  let id = m[1];
+  try { id = decodeURIComponent(id); } catch (e) {}
+  const sedangDi = el('view-detail').classList.contains('active') && history.state && history.state.id === id;
+  if (sedangDi) return;                 // sudah di halaman itu
+  openDetail(id);
+}
+
+function copyText(text){
+  const fallback = () => {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+    return ok;
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(text).then(() => true).catch(() => fallback());
+  }
+  return Promise.resolve(fallback());
+}
+
+
+/* =========================================================
+   TOP BAR: search morph + title -> home
+   ========================================================= */
+el('search-toggle').innerHTML = icon('search');
+el('back-btn').innerHTML = icon('back');
+el('compare-icon').insertAdjacentHTML('afterbegin', icon('compare'));
+el('quote-icon').insertAdjacentHTML('afterbegin', icon('quote'));
+el('modal-close').innerHTML = icon('close');
+
+let searchExpanded = false;
+function expandSearch(){
+  searchExpanded = true;
+  el('search-wrap').style.width = '200px';
+  el('search-input').style.padding = '0 12px';
+  el('page-title').style.opacity = '0';
+  el('search-input').focus();
+}
+function collapseSearch(){
+  if(el('search-input').value) return;
+  searchExpanded = false;
+  el('search-wrap').style.width = '38px';
+  el('search-input').style.padding = '0';
+  el('page-title').style.opacity = '1';
+}
+// cegah input kehilangan fokus sebelum klik, supaya blur tidak menutup lalu klik membuka lagi
+el('search-toggle').addEventListener('mousedown', e => e.preventDefault());
+el('search-toggle').addEventListener('click', ()=> searchExpanded ? collapseSearch() : expandSearch());
+el('search-input').addEventListener('blur', collapseSearch);
+el('search-input').addEventListener('input', e => {
+  searchTerm = e.target.value;
+  if(!el('view-grid').classList.contains('active')){
+    goHome();          // kembali ke grid supaya hasil pencarian terlihat
+  }
+  refreshGrid();
+});
+el('page-title').addEventListener('click', goHome);
+el('back-btn').addEventListener('click', goHome);
+
+/* =========================================================
+   VIEW SWITCHING (morph, ±1 detik: 0,3 dtk keluar + 0,7 dtk masuk)
+   ========================================================= */
+const VIEW_OUT_MS = 300;   // lama halaman lama memudar keluar (ms). Masuknya 700 ms (lihat CSS .view-transition)
+let viewSwitchToken = 0;
+
+function replayIn(node){
+  node.classList.remove('view-transition');
+  void node.offsetWidth;                      // paksa browser menghitung ulang agar animasi diputar lagi
+  node.classList.add('view-transition');
+}
+
+function switchView(name, title, showBack, afterShow){
+  exitAllFs();
+  const token = ++viewSwitchToken;            // klik cepat / swipe-back berulang: hanya yang terakhir berlaku
+  const views = ['grid', 'detail', 'compare', 'quote'].map(v => el('view-' + v));
+  const cur  = views.find(n => n.classList.contains('active'));
+  const next = el('view-' + name);
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  el('page-title').textContent = title;
+  el('back-btn').style.display = showBack ? 'flex' : 'none';
+  el('compare-icon').style.display = name === 'compare' ? 'none' : 'flex';
+  el('quote-icon').style.display = name === 'quote' ? 'none' : 'flex';
+
+  function show(){
+    if(token !== viewSwitchToken) return;
+    views.forEach(n => {
+      n.classList.remove('view-out', 'view-transition');
+      n.classList.toggle('active', n === next);
+    });
+    window.scrollTo(0, 0);
+    if(typeof afterShow === 'function') afterShow();
+    replayIn(next);
+  }
+
+  if(cur && cur !== next && !reduce){
+    cur.classList.add('view-out');
+    setTimeout(show, VIEW_OUT_MS);
+  } else {
+    show();
+  }
+}
+
+// Tombol kembali / judul: mundur ke grid lewat riwayat browser (popstate
+// yang menampilkan grid), supaya swipe-back di HP dan tombol ini konsisten.
+function goHome(){
+  if(navDepth > 0){ history.go(-navDepth); return; }
+  showGrid();
+}
+function showGrid(){
+  updateCompareUI();
+  lastGridAnim = 0;                           // kembali ke grid: kartu selalu masuk berurutan
+  renderGrid(allProducts, true);
+  collapseSearch();
+  reportNav('');
+  switchView('grid', 'Katalog Elitech', false, () => window.scrollTo(0, gridScroll));
+}
+
+// Setiap masuk ke detail / perbandingan dicatat sebagai satu langkah riwayat.
+function pushNav(state){
+  if(el('view-grid').classList.contains('active')) gridScroll = window.scrollY;
+  navDepth++;
+  history.pushState(Object.assign({ d: navDepth }, state), '');
+}
+
+/* =========================================================
+   GRID
+   ========================================================= */
+/* =========================================================
+   FILTER (sidebar PC) + KATEGORI
+   ========================================================= */
+let priceLimit = null;            // null = semua harga
+const activeFlags = new Set();    // 'brosur','nie','inaproc','spek','v360','v3d'
+let sortMode = 'default';
+
+const FLAG_LABEL = {
+  brosur: 'Ada brosur', nie: 'Ada NIE', inaproc: 'Ada Inaproc',
+  spek: 'Ada spesifikasi', v360: 'Ada 360°', v3d: 'Ada 3D',
+};
+const FLAG_TESTS = {
+  brosur:  p => !!(p.links && p.links[0]),
+  nie:     p => !!(p.links && p.links[1]),
+  inaproc: p => !!(p.links && p.links[2]),
+  spek:    p => !!(p.spesifikasiDetail && p.spesifikasiDetail.length),
+  v360:    p => !!findInfo(manifest360, p),
+  v3d:     p => !!findInfo(manifest3d, p),
+};
+
+function setCategory(c){
+  activeCategory = c;
+  renderChips();
+  refreshGrid();
+}
+
+let catsOpen = false;     // daftar kategori di sidebar: ringkas / lengkap
+const CAT_LIMIT = 6;      // jumlah kategori yang tampil saat ringkas
+
+function renderChips(){
+  const cats = [...new Set(masterProducts.map(p => p.kategori).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b));
+  const all = ['semua', ...cats];
+
+  // chip horizontal (HP & tablet)
+  el('chips').innerHTML = all.map(c =>
+    `<button class="chip ${c === activeCategory ? 'active' : ''}" data-cat="${c}">${c === 'semua' ? 'Semua' : c}</button>`
+  ).join('');
+  el('chips').querySelectorAll('.chip').forEach(btn => {
+    btn.addEventListener('click', () => setCategory(btn.dataset.cat));
+  });
+
+  // daftar kategori di sidebar (PC): ringkas dulu, lengkap kalau diminta
+  const count = c => new Set(
+    masterProducts.filter(p => c === 'semua' || p.kategori === c).map(p => p._fam)
+  ).size;
+  let shown = cats;
+  if(!catsOpen && cats.length > CAT_LIMIT){
+    shown = cats.slice(0, CAT_LIMIT);
+    if(activeCategory !== 'semua' && !shown.includes(activeCategory)) shown.push(activeCategory);
+  }
+  const row = c =>
+    `<button class="f-cat ${c === activeCategory ? 'active' : ''}" data-cat="${c}"><span>${c === 'semua' ? 'Semua' : c}</span><b>${count(c)}</b></button>`;
+  el('f-cats').innerHTML = row('semua') + shown.map(row).join('') +
+    (cats.length > CAT_LIMIT
+      ? `<button class="f-more ${catsOpen ? 'open' : ''}" id="f-more">${catsOpen ? 'Sembunyikan' : 'Lihat semua (' + cats.length + ')'}${icon('chevron')}</button>`
+      : '');
+  el('f-cats').querySelectorAll('.f-cat').forEach(btn => {
+    btn.addEventListener('click', () => setCategory(btn.dataset.cat));
+  });
+  const more = el('f-more');
+  if(more) more.addEventListener('click', () => { catsOpen = !catsOpen; renderChips(); });
+
+  // batas slider harga mengikuti harga termahal di data
+  const maxHarga = Math.max(0, ...masterProducts.map(p => p.hargaMin || 0));
+  const maxP = Math.max(1e6, Math.ceil(maxHarga / 1e6) * 1e6);
+  const pr = el('f-price');
+  pr.max = maxP;
+  pr.step = 1e6;
+  if(priceLimit === null) pr.value = maxP;
+}
+
+function refreshGrid(){
+  let list = masterProducts;
+  if (activeCategory !== 'semua') list = list.filter(p => p.kategori === activeCategory);
+  if (priceLimit !== null) list = list.filter(p => (p.hargaMin || 0) <= priceLimit);
+  if (activeFlags.size){
+    const tests = [...activeFlags].map(f => FLAG_TESTS[f]);
+    list = list.filter(p => tests.every(t => t(p)));
+  }
+
+  const q = searchTerm.trim();
+  if (q){
+    let r = list.map(p => ({ p, s: matchScore(p, q, false) })).filter(x => x.s > 0);
+    if (!r.length && tokens(q).length > 1)   // tidak ada yang cocok penuh -> longgarkan
+      r = list.map(p => ({ p, s: matchScore(p, q, true) })).filter(x => x.s > 0);
+    list = r.sort((a, b) => b.s - a.s).map(x => x.p);
+  }
+
+  if (sortMode !== 'default'){
+    const harga = p => p.hargaMin > 0 ? p.hargaMin : 1e15;   // harga kosong selalu di akhir
+    list = [...list];
+    if (sortMode === 'name') list.sort((a, b) => String(a._famTitle).localeCompare(String(b._famTitle)));
+    if (sortMode === 'low')  list.sort((a, b) => harga(a) - harga(b));
+    if (sortMode === 'high') list.sort((a, b) => (b.hargaMin || 0) - (a.hargaMin || 0));
+  }
+
+  // Tampilan awal (urutan default, tanpa pencarian): produk best price di atas
+  if (sortMode === 'default' && !q){
+    list = [...list].sort((a, b) => (famBest(famMap[b._fam]) > 0) - (famBest(famMap[a._fam]) > 0));
+  }
+
+  allProducts = list;
+  renderGrid(list, true);                     // true = boleh beranimasi (dibatasi di renderGrid)
+  updateResultBar();
+}
+
+function updateResultBar(){
+  const fams = new Set(allProducts.map(p => p._fam)).size;
+  el('result-count').textContent = fams + ' produk ditemukan';
+
+  const hargaTxt = priceLimit === null ? 'Semua' : '≤ Rp ' + Math.round(priceLimit / 1e6) + ' jt';
+  el('f-price-val').textContent = hargaTxt;
+
+  const chips = [];
+  if (activeCategory !== 'semua') chips.push(['cat', activeCategory]);
+  if (priceLimit !== null) chips.push(['price', 'Harga ' + hargaTxt]);
+  activeFlags.forEach(f => chips.push(['flag:' + f, FLAG_LABEL[f]]));
+  el('active-filters').innerHTML = chips.length
+    ? chips.map(c => `<button class="af-chip" data-rm="${c[0]}">${c[1]}${icon('close')}</button>`).join('')
+      + '<button class="af-clear" data-rm="all">Hapus semua</button>'
+    : '';
+}
+
+function syncFlagBoxes(){
+  document.querySelectorAll('#filters [data-flag]').forEach(cb => { cb.checked = activeFlags.has(cb.dataset.flag); });
+}
+
+function resetFilters(){
+  activeCategory = 'semua';
+  priceLimit = null;
+  activeFlags.clear();
+  sortMode = 'default';
+  el('f-sort').value = 'default';
+  el('f-price').value = el('f-price').max;
+  syncFlagBoxes();
+  renderChips();
+  refreshGrid();
+}
+
+function bindFilters(){
+  el('f-price').addEventListener('input', e => {
+    const v = +e.target.value;
+    priceLimit = v >= +e.target.max ? null : v;
+    refreshGrid();
+  });
+  document.querySelectorAll('#filters [data-flag]').forEach(cb => {
+    cb.addEventListener('change', () => {
+      if(cb.checked) activeFlags.add(cb.dataset.flag); else activeFlags.delete(cb.dataset.flag);
+      refreshGrid();
+    });
+  });
+  el('f-sort').addEventListener('change', e => { sortMode = e.target.value; refreshGrid(); });
+  el('f-reset').addEventListener('click', resetFilters);
+  el('active-filters').addEventListener('click', e => {
+    const b = e.target.closest('[data-rm]');
+    if(!b) return;
+    const k = b.dataset.rm;
+    if(k === 'all') return resetFilters();
+    if(k === 'cat') activeCategory = 'semua';
+    else if(k === 'price'){ priceLimit = null; el('f-price').value = el('f-price').max; }
+    else if(k.startsWith('flag:')){ activeFlags.delete(k.slice(5)); syncFlagBoxes(); }
+    renderChips();
+    refreshGrid();
+  });
+}
+
+/* =========================================================
+   DETAIL: bagi jadi 2 kolom (foto kiri, info kanan).
+   Di HP kedua pembungkus ini tidak punya gaya, jadi tampilan sama seperti sebelumnya.
+   ========================================================= */
+function wrapDetailColumns(){
+  const v = el('view-detail');
+  const left = document.createElement('div');
+  const right = document.createElement('div');
+  left.className = 'd-left';
+  right.className = 'd-right';
+  let inRight = false;
+  [...v.children].forEach(k => {
+    if(k.classList.contains('eyebrow')) inRight = true;   // .eyebrow pertama = kategori, awal kolom info
+    (inRight ? right : left).appendChild(k);
+  });
+  v.append(left, right);
+}
+
+// Animasi kartu hanya diputar kalau diminta DAN sudah >1,2 detik sejak animasi terakhir,
+// jadi geser slider harga / mengetik pencarian tidak membuat kartu berkedip terus.
+// Tap ikon bandingkan memanggil renderGrid tanpa argumen -> tidak beranimasi.
+let lastGridAnim = 0;
+
+function renderGrid(products, animate){
+  const grid = el('grid');
+  const now = Date.now();
+  const anim = !!animate && (now - lastGridAnim > 1200);
+  if(anim) lastGridAnim = now;
+  grid.classList.toggle('stagger', anim);     // harus dipasang SEBELUM innerHTML diisi
+
+  if(products.length === 0){
+    grid.innerHTML = '<p class="empty-state">Produk tidak ditemukan.</p>';
+    return;
+  }
+  const leads = new Map();
+  products.forEach(p => { if(!leads.has(p._fam)) leads.set(p._fam, p); });
+  const arr = [...leads.values()];
+
+  const cardHtml = (p, i) => {
+    const f = famMap[p._fam];
+    const multi = f.members.length > 1;
+    const thumb = p.thumbnail || f.thumb;
+    const harga = (multi && f.min > 0) ? 'Mulai ' + rupiah(f.min) : priceRange(p);
+    const disabled = !compareSet.has(p.id) && compareSet.size >= 3;
+    const best = famBest(f) > 0;
+    const inQuote = f.members.some(m => qHasProduct(m.id));
+    return `
+    <div class="card" data-id="${p.id}" style="--i:${Math.min(i || 0, 10)}">
+      ${thumb ? `<img src="${thumb}" alt="" loading="lazy" onerror="handleImgError(this)">` : `<div class="ph-icon">${icon('box')}</div>`}
+      ${multi ? `<span class="badge">${f.members.length} varian</span>` : ''}
+      ${best ? bestBadgeHtml(multi ? 'Mulai ' : '', famBest(f)) : ''}
+      <button class="cmp-toggle" data-cmp="${p.id}" aria-label="Bandingkan produk" style="opacity:${disabled?'.35':'1'};color:${compareSet.has(p.id)?'var(--brand)':'var(--text-2)'}">${icon('compare')}</button>
+      <button class="qt-add ${inQuote?'on':''}" data-qt="${p.id}" aria-label="Tambah ke penawaran" title="Tambah ke penawaran">${icon(inQuote ? 'quote' : 'plus')}</button>
+      <div class="overlay">
+        <p class="kat">#${p.kategori || 'Produk'}${f.sub ? ' · ' + f.sub : ''}</p>
+        <p class="nama">${f.title}</p>
+        <p class="harga">${harga}</p>
+      </div>
+    </div>`;
+  };
+
+  // Batasi baris best price hanya di tampilan awal (urutan default, tanpa pencarian)
+  const bestOn = sortMode === 'default' && !searchTerm.trim();
+  const nb = bestOn ? arr.filter(p => famBest(famMap[p._fam]) > 0).length : 0;
+  let html;
+  if(bestOn && nb > BEST_LIMIT){
+    const bests = arr.slice(0, nb), rest = arr.slice(nb);
+    const shown = bestExpanded ? bests : bests.slice(0, BEST_LIMIT);
+    const btn = `<button class="best-more" id="best-more">${bestExpanded ? 'Sembunyikan best price' : 'Lihat ' + (nb - BEST_LIMIT) + ' best price lainnya'}</button>`;
+    html = shown.map(cardHtml).join('') + btn + rest.map(cardHtml).join('');
+  } else {
+    html = arr.map(cardHtml).join('');
+  }
+  grid.innerHTML = html;
+
+  const more = el('best-more');
+  if(more) more.addEventListener('click', () => { bestExpanded = !bestExpanded; renderGrid(allProducts); });
+
+  grid.querySelectorAll('.card').forEach(card=>{
+    card.addEventListener('click', (e)=>{
+      if(e.target.closest('.cmp-toggle') || e.target.closest('.qt-add')) return;
+      openDetail(card.dataset.id);
+    });
+  });
+  grid.querySelectorAll('.cmp-toggle').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      toggleCompare(btn.dataset.cmp);
+    });
+  });
+  grid.querySelectorAll('.qt-add').forEach(btn=>{
+    btn.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      qCardAdd(btn.dataset.qt);
+    });
+  });
+}
+
+
+/* =========================================================
+   COMPARE (state global dipakai grid + detail + modal)
+   ========================================================= */
+function toggleCompare(id){
+  if(compareSet.has(id)) compareSet.delete(id);
+  else if(compareSet.size < 3) compareSet.add(id);
+  updateCompareUI();
+  renderGrid(allProducts);
+}
+
+el('compare-icon').addEventListener('click', ()=> openCompareView([...compareSet]));
+el('compare-view-btn').addEventListener('click', ()=> openCompareView([...compareSet]));
+el('quote-icon').addEventListener('click', ()=> openQuoteView());
+
+/* =========================================================
+   DETAIL
+   ========================================================= */
+// Ukuran kecil untuk thumbnail galeri (URL googleusercontent berakhiran =wNNN).
+function smallImg(url){ return String(url || '').replace(/=w\d+$/, '=w160'); }
+
+function withModelLain(p){
+  const f = famMap[p._fam];
+  if(!f) return p;
+  // "Model lain" = keluarga LAIN dengan jenis yang sama (satu chip per keluarga)
+  const lain = Object.values(famMap)
+    .filter(o => o.key !== f.key && f.jenis && o.jenis === f.jenis)
+    .map(o => ({ id: o.rep.id, model: o.title, thumbnail: o.thumb, hargaMin: o.min, hargaMax: o.max }));
+  return Object.assign({}, p, {
+    konfigurasi: f.members.map(m => ({ id: m.id, label: m._label, best: bestOf(m) > 0 })),
+    modelLain: lain,
+  });
+}
+
+// Ganti konfigurasi di halaman detail yang sama: riwayat diganti (bukan ditambah),
+// jadi satu swipe-back tetap kembali ke grid.
+function swapDetail(id){
+  const p = byId[id];
+  if(!p || !Array.isArray(p.varian)) return openDetail(id);
+  history.replaceState(Object.assign({}, history.state, { id: id }), '');
+  el('page-title').textContent = cleanName(p.model);
+  reportNav(detailPath(id));
+  renderDetail(withModelLain(p));
+  replayIn(el('view-detail'));                // ganti konfigurasi: isi detail ikut beranimasi
+}
+
+async function openDetail(id, noPush){
+  if(!noPush) pushNav({ v: 'detail', id: id });
+  reportNav(detailPath(id));
+  const local = byId[id];
+  if(local && Array.isArray(local.varian)){
+    switchView('detail', local.model, true);
+    renderDetail(withModelLain(local));
+    return;
+  }
+  // Cadangan: backend lama -> ambil detail dari server
+  switchView('detail', '...', true);
+  el('view-detail').innerHTML = '<p class="empty-state">Memuat detail...</p>';
+  try{
+    const p = await loadDetail(id);
+    // user sudah pindah halaman selagi menunggu -> abaikan hasil
+    if(history.state && history.state.id && history.state.id !== id) return;
+    if(!p || p.error || !Array.isArray(p.varian)){
+      throw new Error((p && p.error) || 'Data detail tidak valid');
+    }
+    renderDetail(p);
+    el('page-title').textContent = p.model;
+  }catch(err){
+    el('page-title').textContent = 'Detail produk';
+    el('view-detail').innerHTML =
+      '<p class="empty-state">Gagal memuat detail produk. Periksa koneksi lalu coba lagi.</p>';
+  }
+}
+
+// Satu label spek hanya dipakai SEKALI (di sub-bagian pertama yang cocok).
+const SPEC_GROUPS_CONFIG = [
+  {
+    title: 'Spesifikasi Fisik',
+    subs: [
+      { label: 'Display / Layar', keywords: ['display', 'layar'] },
+      { label: 'Baterai', keywords: ['baterai', 'battery'] },
+      { label: 'Daya', keywords: ['daya', 'power'] },
+      { label: 'Dimensi', keywords: ['dimensi'] },
+      { label: 'Berat', keywords: ['berat'] },
+    ],
+  },
+  {
+    title: 'Spesifikasi Teknis',
+    subs: [
+      { label: 'Kapasitas / Kemampuan', keywords: ['kapasitas', 'kemampuan', 'capacity'] },
+      { label: 'Jangkauan / Rentang / Batas', keywords: ['jangkauan', 'rentang', 'batas', 'range'] },
+      { label: 'Resolusi', keywords: ['resolusi', 'resolution'] },
+    ],
+  },
+];
+
+// Baris spek identik (label + nilai sama) digabung jadi satu. Kalau satu label punya
+// nilai BERBEDA (mis. dua sheet spek memakai nama model yang sama) keduanya tetap
+// tampil, supaya konfliknya kelihatan dan bisa dibereskan di SpesifikasiDetail.
+function dedupeSpec_(list){
+  const seen = new Set(), out = [];
+  (list || []).forEach(s=>{
+    const k = String(s.label || '').trim().toLowerCase() + '||' + String(s.value || '').trim().toLowerCase();
+    if(seen.has(k)) return;
+    seen.add(k);
+    out.push(s);
+  });
+  return out;
+}
+
+// Nilai berformat "a; b; c" -> satu butir per baris
+function specValueHtml_(v){
+  const parts = String(v == null ? '' : v).split(/;\s*/).map(x => x.trim()).filter(Boolean);
+  return parts.join('<br>');
+}
+
+function specLi_(m){
+  return `<li><span class="spec-item-label">${m.label}</span>: ${specValueHtml_(m.value)}</li>`;
+}
+
+function buildSpecGroupsHtml_(specDetail){
+  const list = dedupeSpec_(specDetail);
+  if(!list.length) return '';
+
+  const used = new Set();
+
+  // 1) Kelompok tetap (Fisik / Teknis). Pencocokan memakai bagian label SEBELUM " - ",
+  //    jadi "Penyimpanan - Kapasitas" tetap bersama "Penyimpanan - Format File".
+  let html = SPEC_GROUPS_CONFIG.map(group=>{
+    const subsHtml = group.subs.map(sub=>{
+      const matches = [];
+      list.forEach((s, i)=>{
+        if(used.has(i)) return;
+        const head = String(s.label || '').split(' - ')[0].toLowerCase();
+        if(sub.keywords.some(k => head.includes(k))){
+          matches.push(s);
+          used.add(i);
+        }
+      });
+      if(!matches.length) return '';
+      return `
+        <div class="spec-sub">
+          <p class="spec-sub-title">${sub.label}</p>
+          <ul>${matches.map(specLi_).join('')}</ul>
+        </div>`;
+    }).join('');
+    if(!subsHtml) return '';
+    return `<div class="spec-group"><p class="spec-group-title">${group.title}</p>${subsHtml}</div>`;
+  }).join('');
+
+  // 2) SEMUA sisanya tetap ditampilkan ("Spesifikasi Lainnya"), dikelompokkan menurut
+  //    awalan label: "Kondisi Pemakaian Normal - Suhu" -> bagian "Kondisi Pemakaian Normal".
+  const umum = [], sections = new Map();
+  list.forEach((s, i)=>{
+    if(used.has(i)) return;
+    const label = String(s.label || '');
+    const idx = label.indexOf(' - ');
+    if(idx < 0){ umum.push(s); return; }
+    const head = label.slice(0, idx).trim();
+    if(!sections.has(head)) sections.set(head, []);
+    sections.get(head).push({ label: label.slice(idx + 3).trim(), value: s.value });
+  });
+  let body = '';
+  if(umum.length) body += `<div class="spec-sub"><ul>${umum.map(specLi_).join('')}</ul></div>`;
+  sections.forEach((items, head)=>{
+    body += `<div class="spec-sub"><p class="spec-sub-title">${head}</p><ul>${items.map(specLi_).join('')}</ul></div>`;
+  });
+  if(body) html += `<div class="spec-group"><p class="spec-group-title">Spesifikasi Lainnya</p>${body}</div>`;
+
+  return html;
+}
+
+/* =========================================================
+   SLIDER FOTO PRODUK
+   - geser kiri/kanan, ganti otomatis tiap 4 detik
+   - zoom pelan 1 -> 1.1 selama 4 detik di tiap gambar (CSS .hs-slide.active img)
+   - ada interaksi (sentuh/geser/klik titik/thumbnail) -> zoom & ganti otomatis berhenti;
+     setelah IDLE_MS (8 detik) tanpa interaksi -> jalan lagi
+   ========================================================= */
+function initHeroSlider(root){
+  const track = root.querySelector('.hs-track');
+  const slides = [...root.querySelectorAll('.hs-slide')];
+  const dots = [...root.querySelectorAll('.hs-dot')];
+  const n = slides.length;
+  const AUTO_MS = 4000;     // jeda ganti gambar otomatis (samakan dengan durasi zoom di CSS)
+  const IDLE_MS = 8000;     // diam selama ini setelah interaksi -> zoom & ganti otomatis jalan lagi
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let idx = 0, timer = null, idleTimer = null, manual = false, dragging = false, decided = false;
+  let startX = 0, startY = 0, startT = 0, dx = 0, w = 1;
+
+  function place(animate, extra){
+    track.style.transition = animate ? 'transform .45s cubic-bezier(.4,0,.2,1)' : 'none';
+    track.style.transform = 'translateX(calc(' + (-idx * 100) + '% + ' + (extra || 0) + 'px))';
+  }
+  // Slide aktif = yang sedang zoom. Slide lama baru di-reset setelah geserannya selesai,
+  // supaya tidak "loncat" kembali ke ukuran 1 saat masih terlihat.
+  function activate(){
+    slides.forEach((s, k) => {
+      if(k === idx) s.classList.add('active');
+      else if(s.classList.contains('active')) setTimeout(() => { if(k !== idx) s.classList.remove('active'); }, 500);
+    });
+    dots.forEach((d, k) => d.classList.toggle('active', k === idx));
+    if(typeof root._onChange === 'function') root._onChange(idx);
+  }
+  function restart(delay){
+    clearTimeout(timer);
+    if(manual || n < 2 || reduce) return;                           // mode manual: tidak ada ganti otomatis
+    timer = setTimeout(tick, delay == null ? AUTO_MS : delay);
+  }
+  // Ada interaksi: hentikan zoom (dibekukan) dan ganti otomatis, lalu mulai hitung mundur idle.
+  function userTouched(){
+    manual = true;
+    root.classList.add('paused');
+    clearTimeout(timer);
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(resumeAuto, IDLE_MS);
+  }
+  // Idle sudah cukup lama: zoom lanjut dan ganti otomatis jalan lagi.
+  function resumeAuto(){
+    if(!document.body.contains(root)) return;
+    if(dragging){ idleTimer = setTimeout(resumeAuto, IDLE_MS); return; }
+    manual = false;
+    root.classList.remove('paused');
+    // sisa waktu zoom pada gambar aktif, supaya pergantian tetap pas di puncak zoom
+    let left = AUTO_MS;
+    try{
+      const img = slides[idx].querySelector('img');
+      const a = img && img.getAnimations && img.getAnimations()[0];
+      if(a && a.currentTime != null) left = Math.max(300, AUTO_MS - Number(a.currentTime));
+    }catch(_){}
+    restart(left);
+  }
+  function goTo(i, instant){
+    idx = Math.max(0, Math.min(n - 1, i));
+    place(!instant);
+    activate();
+    restart();
+  }
+  function tick(){
+    if(!document.body.contains(root)) return;                      // detail sudah diganti -> berhenti
+    if(manual) return;
+    if(dragging || document.hidden || root.offsetParent === null){ restart(); return; }
+    if(idx < n - 1){ goTo(idx + 1); return; }
+    // dari gambar terakhir kembali ke pertama: fade, bukan menyapu semua slide
+    track.style.transition = 'opacity .25s';
+    track.style.opacity = '0';
+    setTimeout(() => {
+      idx = 0; place(false); activate();
+      void track.offsetWidth;
+      track.style.transition = 'opacity .25s';
+      track.style.opacity = '1';
+      restart();
+    }, 260);
+  }
+
+  root.addEventListener('pointerdown', e => {
+    if(e.pointerType === 'mouse' && e.button !== 0) return;
+    userTouched();                                                 // sentuhan apa pun = interaksi
+    if(n < 2 || e.target.closest('.hs-dot')) return;
+    dragging = true; decided = false; dx = 0;
+    startX = e.clientX; startY = e.clientY; startT = performance.now();
+    w = root.clientWidth || 1;
+  });
+  root.addEventListener('pointermove', e => {
+    if(!dragging) return;
+    const mx = e.clientX - startX, my = e.clientY - startY;
+    if(!decided){
+      if(Math.abs(mx) < 6 && Math.abs(my) < 6) return;
+      decided = true;
+      if(Math.abs(my) > Math.abs(mx)){ dragging = false; return; } // gerakan vertikal = scroll halaman
+      try{ root.setPointerCapture(e.pointerId); }catch(_){}
+      root.classList.add('paused');                                // zoom berhenti selama digeser
+      clearTimeout(timer);
+    }
+    dx = mx;
+    const atEdge = (idx === 0 && dx > 0) || (idx === n - 1 && dx < 0);
+    place(false, atEdge ? dx * 0.3 : dx);                          // di ujung: geseran terasa "berat"
+  });
+  function endDrag(cancelled){
+    if(!dragging) return;
+    dragging = false;
+    if(!decided){ userTouched(); return; }                         // cuma tap: mulai hitung idle dari sekarang
+    const v = dx / Math.max(1, performance.now() - startT);
+    let target = idx;
+    if(!cancelled && (Math.abs(dx) > w * 0.2 || Math.abs(v) > 0.5)) target = dx < 0 ? idx + 1 : idx - 1;
+    userTouched();                                                 // hitung idle dari saat jari dilepas
+    goTo(target);
+  }
+  root.addEventListener('pointerup', () => endDrag(false));
+  root.addEventListener('pointercancel', () => endDrag(true));
+
+  dots.forEach(d => d.addEventListener('click', () => { userTouched(); goTo(+d.dataset.i); }));
+
+  // dipakai thumbnail galeri: klik thumbnail juga dihitung interaksi
+  root._goTo = (i, instant) => { userTouched(); goTo(i, instant); };
+  place(false);
+  restart();
+}
+
+function renderDetail(p){
+  const links = Array.isArray(p.links) ? p.links : [];
+  const varian = (Array.isArray(p.varian) && p.varian.length) ? p.varian : [{ tipe: '-', harga: 0 }];
+  const images = p.gambar && p.gambar.length ? p.gambar : [];
+  const useBoxes = varian.length <= 4;
+  const specGroupsHtml = buildSpecGroupsHtml_(p.spesifikasiDetail);
+  let curVar = 0;                                   // varian (tipe) yang sedang dipilih, dipakai tombol penawaran
+
+  el('view-detail').innerHTML = `
+    ${images.length
+      ? `<div id="hero-img" class="hero-slider${images.length === 1 ? ' single' : ''}">
+           <div class="hs-track">${images.map((u, i) =>
+             `<div class="hs-slide${i === 0 ? ' active' : ''}"><img src="${i === 0 ? (p.thumbnail || u) : u}" alt="${p.model}" draggable="false" onerror="this.style.visibility='hidden'"></div>`
+           ).join('')}</div>
+           ${bestOf(p) > 0 ? bestBadgeHtml('', bestOf(p)) : ''}
+           ${images.length > 1 ? `<div class="hs-dots">${images.map((u, i) =>
+             `<button type="button" class="hs-dot${i === 0 ? ' active' : ''}" data-i="${i}" aria-label="Gambar ${i + 1}"></button>`
+           ).join('')}</div>` : ''}
+         </div>`
+      : `<div class="hero-ph">${icon('box')}</div>`}
+    ${images.length > 1 ? `<div id="gallery"></div>` : ''}
+    ${(info360(p) || info3d(p)) ? `<div class="vbtns">
+      <button class="vbtn active" id="btnPhoto">${icon('photo')}<span>Foto</span></button>
+      ${info360(p) ? `<button class="vbtn" id="btn360">${icon('rotate')}<span>Putar 360°</span></button>` : ''}
+      ${info3d(p) ? `<button class="vbtn" id="btn3d">${icon('cube')}<span>Lihat 3D</span></button>` : ''}
+    </div>` : ''}
+
+    <p class="eyebrow">#${p.kategori || 'Produk'}</p>
+    <p class="h-title">${p._famTitle || p.namaDasar}</p>
+    <p class="h-sub">${cleanName(p.model)}</p>
+
+    ${p.konfigurasi && p.konfigurasi.length > 1 ? `
+    <p class="cfg-label">Pilih konfigurasi (${p.konfigurasi.length})</p>
+    <div id="cfg-area">${p.konfigurasi.map(k=>`<button class="cfg-chip ${k.id===p.id?'active':''}${k.best?' has-best':''}" data-id="${k.id}"${k.best?' title="Ada best price"':''}>${k.label}${k.best?`<img class="cfg-best" src="${BEST_TAG_SRC}" alt="Best price" onerror="this.style.display='none'">`:''}</button>`).join('')}</div>
+    ` : ''}
+
+    <div id="variant-area"></div>
+
+    <div class="price-row">
+      <div>
+        <p class="lbl">Harga</p>
+        <p class="val" id="price-out"></p>
+        ${bestOf(p) > 0 ? `<p class="bp-line"><span class="bp-tag">Best price</span>${rupiah(bestOf(p))}</p>` : ''}
+      </div>
+      <div class="price-actions">
+        <button id="detail-share-btn" aria-label="Bagikan produk">${icon('share')}<span>Bagikan</span></button>
+        <button id="detail-compare-btn" data-id="${p.id}">${icon('compare')}<span>Bandingkan</span></button>
+      </div>
+    </div>
+
+    <div class="reg-info" id="reg-info"></div>
+
+    <button id="detail-quote-btn" class="qt-main">${icon('plus')}<span>Tambah ke penawaran</span></button>
+
+    ${specGroupsHtml}
+
+    ${p.spesifikasi && p.spesifikasi.length ? `
+    <button id="spec-toggle">
+      <span>Spesifikasi</span>${icon('chevron')}
+    </button>
+    <ul id="spec-list">${p.spesifikasi.map(s=>`<li>${s}</li>`).join('')}</ul>
+    ` : ''}
+
+    <div class="link-row">
+    <a href="${links[0]||'#'}" target="_blank" rel="noopener" class="${!links[0]?'disabled':''}">${icon('doc')}<span>Brosur</span></a>
+    <a href="${links[1]||'#'}" target="_blank" rel="noopener" class="${!links[1]?'disabled':''}">${icon('cert')}<span>NIE</span></a>
+    <a href="${links[2]||'#'}" target="_blank" rel="noopener" class="${!links[2]?'disabled':''}">${icon('link')}<span>Inaproc</span></a>
+    <a id="link-tkdn" href="#" target="_blank" rel="noopener" class="disabled">${icon('cert')}<span>TKDN</span></a>
+    </div>
+
+    ${p.modelLain && p.modelLain.length ? `
+    <p class="eyebrow" style="margin-top:0;">Model lain</p>
+    <div id="other-models"></div>
+    ` : ''}
+  `;
+ wrapDetailColumns();
+  // slider: thumbnail kecil tampil dulu, gambar besar dimuat di belakang layar lalu menggantikannya
+  const heroEl = document.getElementById('hero-img');
+  if(heroEl && heroEl.classList.contains('hero-slider')){
+    initHeroSlider(heroEl);
+    const firstImg = heroEl.querySelector('.hs-slide img');
+    if(firstImg && p.thumbnail && images[0] && p.thumbnail !== images[0]){
+      const big = new Image();
+      big.onload = () => { if(document.body.contains(firstImg)) firstImg.src = images[0]; };
+      big.src = images[0];
+    }
+  }
+
+  // gallery (thumbnail ikut sinkron dengan slider)
+  if(images.length > 1){
+    const g = document.getElementById('gallery');
+    g.innerHTML = images.map((url,i)=>`<div class="thumb ${i===0?'active':''}" data-idx="${i}"><img src="${smallImg(url)}" onerror="this.style.display='none'"></div>`).join('');
+    const thumbs = [...g.querySelectorAll('.thumb')];
+    const hero = document.getElementById('hero-img');
+    if(hero) hero._onChange = i => thumbs.forEach((x, k) => x.classList.toggle('active', k === i));
+    thumbs.forEach(t=>{
+      t.addEventListener('click', ()=>{
+        const idx = +t.dataset.idx;
+        const h = document.getElementById('hero-img');
+        if(h && h._goTo){ h._goTo(idx); }
+        else {                                   // sedang di viewer 360/3D -> kembali ke slider
+          renderDetail(p);
+          const h2 = document.getElementById('hero-img');
+          if(h2 && h2._goTo) h2._goTo(idx, true);
+        }
+      });
+    });
+  }
+
+  // TKDN & NIE mengikuti varian yang dipilih
+  const showReg = v => {
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const tkdn = String(v.tkdn || p.tkdn || '').trim();
+    const nie = String(v.nie || p.nie || '').trim();
+    const url = String(v.linkTkdn || p.linkTkdn || '').trim();
+    el('reg-info').innerHTML =
+      (/\d/.test(tkdn) ? `<div><small>TKDN</small><b>${esc(tkdn)}</b></div>` : '') +
+      (/\d/.test(nie) ? `<div><small>NIE</small><b>${esc(nie)}</b></div>` : '');
+    const a = el('link-tkdn'), ok = /^https?:\/\//i.test(url);
+    a.href = ok ? url : '#';
+    a.classList.toggle('disabled', !ok);
+  };
+  showReg(varian[0]);
+
+  // variant
+  const priceOut = document.getElementById('price-out');
+  const varArea = document.getElementById('variant-area');
+  if(useBoxes){
+  varArea.innerHTML = varian.map((v,i)=>
+    `<button class="variant-box ${i===0?'active':''}" data-idx="${i}">${v.tipe}</button>`
+  ).join('');
+  varArea.querySelectorAll('.variant-box').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      varArea.querySelectorAll('.variant-box').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      curVar = +b.dataset.idx;
+      priceOut.textContent = rupiah(varian[b.dataset.idx].harga);
+      showReg(varian[curVar]);
+    });
+  });
+} else {
+  const sel = document.createElement('select');
+  sel.id = 'variant-select';
+  sel.innerHTML = varian.map((v,i)=>`<option value="${i}">${v.tipe} — ${rupiah(v.harga)}</option>`).join('');
+  sel.addEventListener('change', ()=>{ curVar = +sel.value; priceOut.textContent = rupiah(varian[sel.value].harga); showReg(varian[curVar]); });
+  varArea.appendChild(sel);
+}
+priceOut.textContent = rupiah(varian[0].harga);
+
+  // spesifikasi accordion (catatan lama dari kolom O)
+  const specToggle = document.getElementById('spec-toggle');
+  if(specToggle){
+    const list = document.getElementById('spec-list');
+    const chevron = specToggle.querySelector('svg');
+    let open = false;
+    specToggle.addEventListener('click', ()=>{
+      open = !open;
+      list.style.maxHeight = open ? list.scrollHeight + 'px' : '0';
+      chevron.style.transform = open ? 'rotate(180deg)' : 'rotate(0)';
+    });
+  }
+
+  
+  // bagikan link produk
+  document.getElementById('detail-share-btn').addEventListener('click', ()=> shareProduct(p));
+
+  // compare button
+  document.getElementById('detail-compare-btn').addEventListener('click', ()=> openComparePopup(p.id));
+  updateCompareUI();
+
+  // tambah ke keranjang penawaran (varian yang sedang dipilih)
+  document.getElementById('detail-quote-btn').addEventListener('click', ()=> qAdd(p, curVar));
+
+  // tombol mode: Foto / 360 / 3D
+  const setVMode = id => document.querySelectorAll('.vbtns .vbtn').forEach(b => b.classList.toggle('active', b.id === id));
+  const bPhoto = document.getElementById('btnPhoto');
+  if(bPhoto) bPhoto.addEventListener('click', () => { if(!bPhoto.classList.contains('active')) renderDetail(p); });
+  const b360 = document.getElementById('btn360');
+  if(b360) b360.addEventListener('click', () => {
+    if(b360.classList.contains('active')) return;
+    open360(info360(p)); setVMode('btn360');
+  });
+  const b3d = document.getElementById('btn3d');
+  if(b3d) b3d.addEventListener('click', () => {
+    if(b3d.classList.contains('active')) return;
+    open3d(p, info3d(p)); setVMode('btn3d');
+  });
+
+  // konfigurasi (anggota keluarga yang sama)
+  document.querySelectorAll('#cfg-area .cfg-chip').forEach(b=>{
+    b.addEventListener('click', ()=>{ if(b.dataset.id !== p.id) swapDetail(b.dataset.id); });
+  });
+
+  // model lain
+  if(p.modelLain && p.modelLain.length){
+    const wrap = document.getElementById('other-models');
+    wrap.innerHTML = p.modelLain.map(o=>`
+      <div class="other-chip" data-id="${o.id}">
+        <div class="thumb-wrap">${thumbHtml(o.thumbnail)}</div>
+        <p>${o.model}</p>
+        <p class="p2">${priceRange(o)}</p>
+      </div>`).join('');
+    wrap.querySelectorAll('.other-chip').forEach(c=> c.addEventListener('click', ()=> openDetail(c.dataset.id)));
+  }
+}
+
+/* =========================================================
+   VIEWER FOTO 360° & MODEL 3D (dimuat hanya saat tombolnya ditekan)
+   - 360/index.json : { "SHEET||KODE": { "dir": "...", "n": 24, "w": 4, "h": 3 } }
+   - 3d/index.json  : { "SHEET||KODE": { "file": "....glb" } }
+   ========================================================= */
+let manifest360 = {}, manifest3d = {};
+fetch('360/index.json').then(r => r.ok ? r.json() : {}).then(m => { manifest360 = m || {}; }).catch(() => {});
+fetch('3d/index.json').then(r => r.ok ? r.json() : {}).then(m => { manifest3d = m || {}; }).catch(() => {});
+
+// Cadangan: kalau konfigurasi yang dibuka tidak punya berkas sendiri, pakai milik konfigurasi utama keluarganya.
+function findInfo(man, p){
+  if(man[p.id]) return man[p.id];
+  const f = famMap[p._fam];
+  return (f && man[f.rep.id]) || null;
+}
+const info360 = p => findInfo(manifest360, p);
+
+// 3D disembunyikan di perangkat tanpa WebGL atau dengan RAM sangat kecil.
+const canShow3d = (() => {
+  try {
+    const c = document.createElement('canvas');
+    if(!(c.getContext('webgl2') || c.getContext('webgl'))) return false;
+  } catch(e){ return false; }
+  return (navigator.deviceMemory || 4) >= 2;
+})();
+const info3d = p => canShow3d ? findInfo(manifest3d, p) : null;
+
+// Elemen yang sedang menampilkan "hero" (slider foto, viewer 360, atau viewer 3D)
+function currentHero(){
+  return document.getElementById('hero-img')
+    || document.querySelector('#view-detail .v360')
+    || document.querySelector('#view-detail .v3d')
+    || document.querySelector('#view-detail .hero-ph');
+}
+
+// ----- Layar penuh (API native kalau ada; cadangan: lapisan CSS menutup layar, mis. di iPhone) -----
+const FS_ICON = {
+  enter: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+  exit:  '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',
+};
+const nativeFsEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+
+function setFs(w, on){
+  if(on){
+    // animasi masuk halaman memberi 'transform' permanen yang membuat position:fixed
+    // terkurung di dalam halaman; lepas dulu supaya benar-benar menutup layar.
+    el('view-detail').classList.remove('view-transition');
+  }
+  w.classList.toggle('vfs-on', on);
+  const b = w.querySelector('.vfs-btn');
+  if(b){ b.innerHTML = on ? FS_ICON.exit : FS_ICON.enter; b.setAttribute('aria-label', on ? 'Keluar layar penuh' : 'Layar penuh'); }
+  const mv = w.querySelector('model-viewer');
+  if(mv) mv.setAttribute('touch-action', on ? 'none' : 'pan-y');
+  try{
+    if(on){
+      const rq = w.requestFullscreen || w.webkitRequestFullscreen;
+      if(rq){ const r = rq.call(w); if(r && r.catch) r.catch(() => {}); }
+    } else if(nativeFsEl()){
+      const ex = document.exitFullscreen || document.webkitExitFullscreen;
+      if(ex){ const r = ex.call(document); if(r && r.catch) r.catch(() => {}); }
+    }
+  }catch(e){}
+}
+function addFsButton(w){
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'vfs-btn';
+  b.innerHTML = FS_ICON.enter; b.setAttribute('aria-label', 'Layar penuh');
+  b.addEventListener('click', () => setFs(w, !w.classList.contains('vfs-on')));
+  w.appendChild(b);
+}
+function exitAllFs(){
+  document.querySelectorAll('.vfs-on').forEach(w => setFs(w, false));
+}
+// Keluar lewat tombol Esc / gestur sistem: samakan tampilan dengan status native.
+['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => {
+  if(!nativeFsEl()) document.querySelectorAll('.vfs-on').forEach(w => {
+    w.classList.remove('vfs-on');
+    const b = w.querySelector('.vfs-btn');
+    if(b){ b.innerHTML = FS_ICON.enter; b.setAttribute('aria-label', 'Layar penuh'); }
+    const mv = w.querySelector('model-viewer'); if(mv) mv.setAttribute('touch-action', 'pan-y');
+  });
+}));
+document.addEventListener('keydown', e => { if(e.key === 'Escape') exitAllFs(); });
+
+function open360(info){
+  const old = currentHero();
+  if(!old) return;
+  const n = info.n, wrap = document.createElement('div');
+  wrap.className = 'v360';
+  wrap.style.aspectRatio = (info.w || 4) + '/' + (info.h || 3);
+  wrap.innerHTML = '<canvas></canvas><div class="v360-bar"><span>Geser untuk memutar</span><div class="v360-prog"><i></i></div></div>';
+  old.replaceWith(wrap);
+  addFsButton(wrap);
+
+  const cv = wrap.querySelector('canvas'), g = cv.getContext('2d'), bar = wrap.querySelector('.v360-prog i');
+  const imgs = new Array(n);
+  let loaded = 0, angle = 0, vel = 0, drag = false, lastX = 0, lastT = 0, shown = -1, auto = 360;
+  let prev = performance.now(), idle = prev + 1000;
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) idle = Infinity;
+
+  const url = i => '360/' + info.dir + '/' + String(i + 1).padStart(2, '0') + '.webp';
+  const pick = i => {
+    for(let d = 0; d < n; d++){ const a = imgs[(i + d) % n], b = imgs[(i - d + n) % n]; if(a) return a; if(b) return b; }
+    return null;
+  };
+  function draw(force){
+    const i = Math.floor((((angle % 360) + 360) % 360) / (360 / n));
+    const im = pick(i);
+    if(!im || (i === shown && !force)) return;
+    shown = i; g.drawImage(im, 0, 0, cv.width, cv.height);
+  }
+
+  // Urutan muat: frame jarang dulu (tiap n/4) supaya langsung bisa digeser, baru sisanya.
+  const step = Math.max(1, Math.round(n / 4)), order = [], seen = new Set();
+  for(let i = 0; i < n; i += step){ order.push(i); seen.add(i); }
+  for(let i = 0; i < n; i++) if(!seen.has(i)) order.push(i);
+  let next = 0;
+  const pump = () => {
+    if(next >= order.length) return;
+    const i = order[next++], im = new Image();
+    im.onload = () => {
+      imgs[i] = im; loaded++;
+      bar.style.width = (loaded / n * 100) + '%';
+      if(loaded === 1){ cv.width = im.naturalWidth; cv.height = im.naturalHeight; }
+      draw(true); pump();
+    };
+    im.onerror = pump;
+    im.src = url(i);
+  };
+  for(let k = 0; k < 4; k++) pump();
+
+  cv.addEventListener('pointerdown', e => { drag = true; lastX = e.clientX; lastT = performance.now(); vel = 0; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => {
+    if(!drag) return;
+    const now = performance.now(), dx = e.clientX - lastX;
+    angle -= dx * 0.6; vel = -dx * 0.6 / Math.max(1, now - lastT) * 1000;
+    lastX = e.clientX; lastT = now; draw();
+  });
+  const end = () => { if(drag){ drag = false; idle = performance.now() + 2500; } };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+
+  (function loop(now){
+    if(!document.body.contains(cv)) return;            // viewer sudah diganti -> berhenti
+    const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+    if(!drag){
+      if(Math.abs(vel) > 2){ angle += vel * dt; vel *= Math.pow(0.9, dt * 60); }
+      else if(now > idle){ const d = 36 * dt; angle += d; auto -= d; if(auto <= 0) idle = Infinity; }  // auto-putar hanya satu putaran (hemat baterai)
+      draw();
+    }
+    requestAnimationFrame(loop);
+  })(performance.now());
+}
+
+let mvLoading = null;
+function loadModelViewer(){
+  if(window.customElements && customElements.get('model-viewer')) return Promise.resolve();
+  if(!mvLoading){
+    // Coba berurutan: berkas lokal -> berkas lokal dengan parameter baru (menghindari salinan gagal yang
+    // tersangkut di cache perangkat) -> CDN (butuh internet). Kegagalan TIDAK diingat, jadi bisa dicoba ulang.
+    const tries = [
+      './vendor/model-viewer.min.js',
+      './vendor/model-viewer.min.js?r=1',
+      'https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js',
+    ];
+    mvLoading = (async () => {
+      let first = null;
+      for(const u of tries){
+        try{ await import(u); return; }
+        catch(e){ if(!first) first = e; }
+      }
+      throw first;
+    })().catch(e => { mvLoading = null; throw e; });
+  }
+  return mvLoading;
+}
+
+async function open3d(p, info){
+  const old = currentHero();
+  if(!old) return;
+  const wrap = document.createElement('div');
+  wrap.className = 'v3d';
+  wrap.innerHTML = '<div class="v3d-load">Memuat model 3D…</div>';
+  old.replaceWith(wrap);
+  addFsButton(wrap);
+  try{
+    await loadModelViewer();
+    const mv = document.createElement('model-viewer');
+    mv.setAttribute('src', '3d/' + info.file);
+    if(p.thumbnail) mv.setAttribute('poster', p.thumbnail);
+    mv.setAttribute('camera-controls', '');
+    mv.setAttribute('auto-rotate', '');
+    mv.setAttribute('auto-rotate-delay', '1500');
+    mv.setAttribute('touch-action', 'pan-y');
+    mv.setAttribute('interaction-prompt', 'none');
+    mv.setAttribute('shadow-intensity', '0.5');
+    mv.addEventListener('load', () => { const l = wrap.querySelector('.v3d-load'); if(l) l.remove(); });
+    mv.addEventListener('error', ev => {
+      const det = ev && ev.detail && ev.detail.sourceError;
+      console.error('model-viewer:', ev && ev.detail);
+      const d = document.createElement('div');
+      d.className = 'v3d-load';
+      d.textContent = 'Model 3D gagal dimuat atau ditampilkan di perangkat ini' + (det && det.message ? ' [' + det.message + ']' : '') + '. Periksa ukuran file .glb (disarankan di bawah 5 MB).';
+      wrap.innerHTML = '';
+      wrap.appendChild(d);
+    });
+    wrap.appendChild(mv);
+  }catch(e){
+    console.error('open3d:', e);
+    const d = document.createElement('div');
+    d.className = 'v3d-load';
+    d.textContent = 'Library 3D belum terpasang atau rusak (vendor/model-viewer.min.js)' + (e && e.message ? ' [' + e.message + ']' : '');
+    wrap.innerHTML = '';
+    wrap.appendChild(d);
+  }
+}
+
+/* =========================================================
+   MODAL "PILIH PRODUK UNTUK DIBANDINGKAN" (dari halaman detail)
+   ========================================================= */
+function openComparePopup(currentId){
+  popupAddedId = null;
+  if(!compareSet.has(currentId) && compareSet.size < 3){
+    compareSet.add(currentId);
+    popupAddedId = currentId;
+  }
+  renderModalList('');
+  el('modal-search').value = '';
+  el('modal-overlay').classList.add('show');
+  updateCompareUI();
+  renderModalFooter();
+}
+
+function cancelComparePopup(){
+  if(popupAddedId){
+    compareSet.delete(popupAddedId);
+    popupAddedId = null;
+    updateCompareUI();
+    renderGrid(allProducts);
+  }
+  el('modal-overlay').classList.remove('show');
+}
+
+function confirmComparePopup(){
+  popupAddedId = null;
+  el('modal-overlay').classList.remove('show');
+  openCompareView([...compareSet]);
+}
+  
+function renderModalList(query){
+  const q = query.toLowerCase();
+  const filtered = masterProducts.filter(p =>
+    (p.namaDasar + ' ' + p.model).toLowerCase().includes(q)
+  );
+  el('modal-list').innerHTML = filtered.map(p=>{
+    const checked = compareSet.has(p.id);
+    const disabled = !checked && compareSet.size >= 3;
+    return `
+    <label class="modal-row" style="opacity:${disabled?'.4':'1'}">
+      <div class="thumb-wrap">${thumbHtml(p.thumbnail)}</div>
+      <div class="info">
+        <p class="model">${p.model}</p>
+        <p class="harga">${priceRange(p)}</p>
+      </div>
+      <input type="checkbox" data-id="${p.id}" ${checked?'checked':''} ${disabled?'disabled':''}>
+    </label>`;
+  }).join('');
+  el('modal-list').querySelectorAll('input[type=checkbox]').forEach(cb=>{
+    cb.addEventListener('change', ()=>{
+      if(cb.checked) compareSet.add(cb.dataset.id);
+      else compareSet.delete(cb.dataset.id);
+      renderModalList(el('modal-search').value);
+      renderModalFooter();
+      updateCompareUI();
+    });
+  });
+}
+function renderModalFooter(){
+  el('modal-confirm').disabled = compareSet.size < 2;
+  el('modal-confirm').textContent = compareSet.size >= 2
+    ? `Lihat perbandingan (${compareSet.size})`
+    : 'Pilih minimal 2 produk';
+}
+el('modal-search').addEventListener('input', e => renderModalList(e.target.value));
+el('modal-close').addEventListener('click', cancelComparePopup);
+el('modal-overlay').addEventListener('click', e => { if(e.target.id === 'modal-overlay') cancelComparePopup(); });
+el('modal-confirm').addEventListener('click', confirmComparePopup);
+
+/* =========================================================
+   COMPARE VIEW
+   ========================================================= */
+/* ---------- helper kecil ---------- */
+function esc_(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+}
+
+/* ---------- Kamus sinonim label spesifikasi ----------
+   Sumber utama: sheet SINONIM_SPEK di spreadsheet kerja, diambil lewat
+   ?action=aliasspek lalu disimpan di localStorage (kunjungan berikutnya
+   langsung memakai salinan terakhir, versi terbaru diambil di belakang layar).
+   Daftar di bawah hanya CADANGAN kalau sheet kosong / server belum terhubung.
+   Isi pertama tiap grup = nama baku. Semua nama lain di grup itu dianggap sama. */
+const ALIAS_CACHE_KEY = 'elitech_aliasspek_v1';
+let SPEC_ALIASES = [
+  ['heart rate', 'hr', 'denyut jantung', 'detak jantung'],
+  ['spo2', 'saturasi oksigen', 'oxygen saturation'],
+];
+try {
+  const c = JSON.parse(localStorage.getItem(ALIAS_CACHE_KEY) || 'null');
+  if (Array.isArray(c) && c.length) SPEC_ALIASES = c;
+} catch (e) {}
+
+let _aliasRules = [];
+const _escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+function buildAliasRules_(groups){
+  _aliasRules = [];
+  (groups || []).forEach(g => {
+    if (!Array.isArray(g) || !g.length) return;
+    const canon = String(g[0]).toLowerCase().trim().replace(/\s+/g, '_');
+    g.forEach(a => {
+      a = String(a).toLowerCase().trim();
+      if (!a) return;
+      _aliasRules.push({
+        len: a.length, canon: canon,
+        // "_" dianggap huruf, supaya hasil ganti tidak dicocokkan ulang oleh aturan lain
+        re: new RegExp('(^|[^a-z0-9_])' + _escRe(a).replace(/\s+/g, '\\s+') + '(?=$|[^a-z0-9_])', 'g')
+      });
+    });
+  });
+  _aliasRules.sort((x, y) => y.len - x.len);   // frasa panjang dicocokkan dulu
+}
+buildAliasRules_(SPEC_ALIASES);
+
+// Ambil sinonim terbaru dari server (sheet SINONIM_SPEK). Dipanggil sekali saat init.
+async function loadSpekAlias(){
+  try {
+    const r = await fetch(apiUrl('aliasspek'));
+    const data = await r.json();
+    if (!Array.isArray(data) || !data.length) return;
+    const txt = JSON.stringify(data);
+    let lama = null;
+    try { lama = localStorage.getItem(ALIAS_CACHE_KEY); } catch (e) {}
+    if (txt === lama) return;
+    try { localStorage.setItem(ALIAS_CACHE_KEY, txt); } catch (e) {}
+    SPEC_ALIASES = data;
+    buildAliasRules_(SPEC_ALIASES);
+    if (el('view-compare').classList.contains('active')) renderCompare_();
+  } catch (e) {}
+}
+
+const _UNIT_PAREN = /\(\s*(?:bpm|mmhg|kpa|%|°c|°f|kg|g|mm|cm|m|v|vac|vdc|w|va|hz|ml|l|lpm|mah|ah|inch|")\s*\)/g;
+const _STOP = new Set(['yang', 'dan', 'and', 'of', 'the', 'untuk', 'for', 'dengan']);
+
+// Kunci pencocokan label: huruf kecil, satuan dalam kurung dibuang, sinonim diseragamkan,
+// kata sambung dibuang, urutan kata tidak berpengaruh. Label yang TAMPIL tetap label asli.
+// "Display - Ukuran " == "display - ukuran" == "Ukuran - Display:"-nya tidak disamakan
+// (bagian sebelum dan sesudah " - " tetap berbeda posisi), tapi urutan kata di dalam
+// tiap bagian bebas.
+function cmpNormLabel_(s){
+  const t = String(s == null ? '' : s).toLowerCase()
+    .replace(/\u00a0/g, ' ')
+    .replace(_UNIT_PAREN, ' ')       // buang satuan di kurung
+    .replace(/[\/,;:]/g, ' ');
+  return t.split(/\s+-\s+/).map(part => {
+    let x = ' ' + part + ' ';
+    _aliasRules.forEach(r => { x = x.replace(r.re, '$1' + r.canon); });
+    return x.split(/[^a-z0-9_]+/)
+      .filter(w => w && !_STOP.has(w))
+      .sort()                         // urutan kata tidak berpengaruh
+      .join(' ');
+  }).filter(Boolean).join(' - ');
+}
+ 
+// Nilai dibandingkan tanpa peduli huruf besar/kecil, spasi, dan urutan "a; b".
+function cmpNormVal_(v){
+  return String(v == null ? '' : v).toLowerCase()
+    .replace(/\u00a0/g, ' ')
+    .split(/;\s*/)
+    .map(x => x.replace(/\s+/g, ' ').trim())
+    .filter(Boolean)
+    .sort()
+    .join('|');
+}
+ 
+function cmpValHtml_(v){
+  return String(v == null ? '' : v).split(/;\s*/).map(x => x.trim()).filter(Boolean).map(esc_).join('<br>');
+}
+ 
+function cmpTrunc_(s, n){
+  s = String(s == null ? '' : s);
+  return s.length > n ? s.slice(0, n - 1) + '…' : s;
+}
+ 
+/* ---------- nama pendek tiap produk (untuk ringkasan) ---------- */
+function cmpNames_(items){
+  const t0 = items[0]._famTitle;
+  const sameFam = !!t0 && items.every(m => m._famTitle === t0);
+  let names = items.map(m => {
+    const t = m._famTitle || cleanName(m.model);
+    const l = m._label || '';
+    if (sameFam) return l || cleanName(m.model);
+    return (l && l !== 'STANDARD') ? t + ' ' + l : t;
+  });
+  if (new Set(names).size < names.length) names = items.map(m => cleanName(m.model));
+  return { names: names, sameFam: sameFam };
+}
+ 
+/* ---------- harga ---------- */
+function cmpPrices_(items){
+  const pr = items.map(m => m.hargaMin > 0 ? m.hargaMin : 0);
+  const priced = pr.filter(p => p > 0);
+  const minP = priced.length ? Math.min.apply(null, priced) : 0;
+  const allSame = priced.length > 1 && new Set(priced).size === 1;
+  return { pr: pr, priced: priced, minP: minP, allSame: allSame };
+}
+ 
+/* ---------- spesifikasi: gabung semua produk jadi satu daftar baris ---------- */
+function cmpBuildSpec_(items){
+  // per produk: normLabel -> { label, vals[] }  (nilai ganda digabung, bukan hanya yang pertama)
+  const perItem = items.map(m => {
+    const map = new Map();
+    (m.spesifikasiDetail || []).forEach(s => {
+      const k = cmpNormLabel_(s.label);
+      if (!k) return;
+      const v = String(s.value == null ? '' : s.value).trim();
+      if (!map.has(k)) map.set(k, { label: String(s.label).trim(), vals: [] });
+      if (v){
+        const e = map.get(k), nv = cmpNormVal_(v);
+        if (!e.vals.some(x => cmpNormVal_(x) === nv)) e.vals.push(v);
+      }
+    });
+    return map;
+  });
+ 
+  const hasSpec = perItem.map(mp => mp.size > 0);
+  const nAct = hasSpec.filter(Boolean).length;       // jumlah produk yang punya data spek
+ 
+  const order = [], labelOf = new Map();
+  perItem.forEach(mp => mp.forEach((e, k) => {
+    if (!labelOf.has(k)){ labelOf.set(k, e.label); order.push(k); }
+  }));
+ 
+  let nDiff = 0, nSame = 0;
+  const rows = order.map(k => {
+    const values = perItem.map(mp => {
+      const e = mp.get(k);
+      return e && e.vals.length ? e.vals.join('; ') : null;   // null = tidak tercantum
+    });
+    // yang dibandingkan hanya produk yang punya data spek
+    const act = values.filter((v, i) => hasSpec[i]);
+    let state = 'na';
+    if (nAct >= 2){
+      const present = act.filter(v => v !== null);
+      const sama = present.length === act.length && new Set(present.map(cmpNormVal_)).size === 1;
+      state = sama ? 'same' : 'diff';
+    }
+    if (state === 'diff') nDiff++; else if (state === 'same') nSame++;
+ 
+    const label = labelOf.get(k), i = label.indexOf(' - ');
+    return {
+      key: k,
+      label: label,
+      head: i < 0 ? 'Umum' : label.slice(0, i).trim(),
+      sub:  i < 0 ? label : label.slice(i + 3).trim(),
+      values: values,
+      state: state,
+    };
+  });
+ 
+  return { rows: rows, hasSpec: hasSpec, nAct: nAct, nDiff: nDiff, nSame: nSame };
+}
+ 
+/* ---------- ringkasan (teks polos; dipakai tampilan dan tombol salin) ---------- */
+function cmpSummary_(items, sp){
+  const nm = cmpNames_(items), names = nm.names;
+  const P = cmpPrices_(items);
+  const lines = [];
+ 
+  lines.push(nm.sameFam
+    ? 'Satu seri ' + items[0]._famTitle + ', beda di konfigurasi: ' + names.join(' vs ') + '.'
+    : 'Dibandingkan: ' + names.join(' vs ') + '.');
+ 
+  if (P.priced.length >= 2){
+    if (P.allSame){
+      lines.push('Harga sama: ' + rupiah(P.minP) + '.');
+    } else {
+      const murah = names.filter((n, i) => P.pr[i] === P.minP).join(' & ');
+      const lain = [];
+      items.forEach((m, i) => {
+        if (P.pr[i] > P.minP){
+          const d = P.pr[i] - P.minP;
+          lain.push(names[i] + ' lebih mahal ' + rupiah(d) + ' (' + Math.round(d / P.minP * 100) + '%)');
+        }
+      });
+      lines.push(murah + ' paling murah (' + rupiah(P.minP) + '). ' + lain.join('; ') + '.');
+    }
+  } else if (P.priced.length === 1){
+    lines.push('Harga baru tersedia untuk ' + names[P.pr.findIndex(p => p > 0)] + '.');
+  }
+ 
+  const bp = [];
+  items.forEach((m, i) => { if (bestOf(m) > 0) bp.push(names[i] + ' ' + rupiah(bestOf(m))); });
+  if (bp.length) lines.push('Best price: ' + bp.join('; ') + '.');
+ 
+  if (sp.nAct >= 2) lines.push(sp.nDiff + ' dari ' + (sp.nDiff + sp.nSame) + ' spesifikasi berbeda, ' + sp.nSame + ' sama.');
+  const tanpa = [];
+  items.forEach((m, i) => { if (!sp.hasSpec[i]) tanpa.push(names[i]); });
+  if (tanpa.length) lines.push('Spesifikasi detail belum tersedia untuk: ' + tanpa.join(', ') + '.');
+ 
+  const diffRows = sp.rows.filter(r => r.state === 'diff');
+  const hl = diffRows.slice(0, 6).map(r => r.label + ': ' + items.map((m, i) => {
+    if (!sp.hasSpec[i]) return null;
+    return names[i] + ' = ' + (r.values[i] === null ? 'tidak tercantum' : cmpTrunc_(r.values[i], 50));
+  }).filter(Boolean).join('; '));
+  if (diffRows.length > hl.length) hl.push('+' + (diffRows.length - hl.length) + ' perbedaan lain ada di tabel.');
+ 
+  const text = ['PERBANDINGAN PRODUK ELITECH']
+    .concat(lines.map(l => '• ' + l))
+    .concat(hl.length ? [''].concat(['Perbedaan utama:']).concat(hl.map(h => '• ' + h)) : [])
+    .join('\n');
+ 
+  return { lines: lines, hl: hl, text: text };
+}
+ 
+/* ---------- baris tabel: bagian ringkasan ---------- */
+function cmpTopRowsHtml_(items){
+  const colN = items.length, P = cmpPrices_(items);
+  const cls = vals => (new Set(vals.map(cmpNormVal_)).size === 1 ? 'cmp-same' : 'cmp-diff');
+  const row = (label, cells) => CMP_MOB
+    ? '<tr class="cmp-lbl"><td colspan="' + colN + '">' + label + '</td></tr><tr>' + cells.join('') + '</tr>'
+    : '<tr><td class="label">' + label + '</td>' + cells.join('') + '</tr>';
+ 
+  let h = '<tr class="cmp-sec"><td colspan="' + cmpSpan_(colN) + '">Ringkasan</td></tr>';
+ 
+  const kat = items.map(m => m.kategori || '-');
+  const c1 = cls(kat);
+  h += row('Kategori', kat.map(v => '<td class="' + c1 + '">' + esc_(v) + '</td>'));
+ 
+  const cfg = items.map(m => m._label || '-');
+  const c2 = cls(cfg);
+  h += row('Konfigurasi', cfg.map(v => '<td class="' + c2 + '">' + esc_(v) + '</td>'));
+ 
+  h += row('Nama model', items.map(m => '<td>' + esc_(cleanName(m.model)) + '</td>'));
+ 
+  h += row('Harga', items.map((m, i) => {
+    if (!(P.pr[i] > 0)) return '<td class="cmp-missing">Belum ada harga</td>';
+    let extra = '', best = '';
+    if (P.priced.length > 1 && !P.allSame){
+      if (P.pr[i] === P.minP){
+        extra = '<span class="cmp-tag">Termurah</span>';
+        best = ' cmp-best';
+      } else {
+        const d = P.pr[i] - P.minP;
+        extra = '<span class="cmp-delta">+' + rupiah(d) + ' (+' + Math.round(d / P.minP * 100) + '%)</span>';
+      }
+    }
+    return '<td class="cmp-price' + best + '">' + esc_(priceRange(m)) + extra + '</td>';
+  }));
+ 
+  if (items.some(m => bestOf(m) > 0)){
+    const bs = items.map(m => bestOf(m));
+    const bp = bs.filter(x => x > 0), bmin = Math.min.apply(null, bp);
+    h += row('Best price', bs.map(b => b > 0
+      ? '<td class="cmp-price' + (bp.length > 1 && b === bmin ? ' cmp-best' : '') + '">' + rupiah(b) + '</td>'
+      : '<td class="cmp-missing">—</td>'));
+  }
+ 
+  const docNames = ['Brosur', 'NIE', 'Inaproc'];
+  h += row('Dokumen', items.map(m => {
+    const L = m.links || [];
+    const a = docNames.map((n, i) => L[i]
+      ? '<a class="cmp-link" href="' + esc_(L[i]) + '" target="_blank" rel="noopener">' + n + '</a>' : '').filter(Boolean);
+    return '<td>' + (a.length ? '<div class="cmp-links">' + a.join('') + '</div>' : '<span class="cmp-missing">—</span>') + '</td>';
+  }));
+ 
+  return h;
+}
+ 
+/* ---------- baris tabel: spesifikasi detail, dikelompokkan per judul ---------- */
+function cmpSpecRowsHtml_(sp, onlyDiff, colN){
+  const sections = new Map();
+  sp.rows.forEach(r => {
+    if (onlyDiff && r.state !== 'diff') return;
+    if (!sections.has(r.head)) sections.set(r.head, []);
+    sections.get(r.head).push(r);
+  });
+  if (!sections.size) return '';
+ 
+  let html = '';
+  sections.forEach((rs, head) => {
+    html += '<tr class="cmp-sec"><td colspan="' + cmpSpan_(colN) + '">' + esc_(head) + '</td></tr>';
+    rs.forEach(r => {
+      html += (CMP_MOB
+        ? '<tr class="cmp-lbl"><td colspan="' + colN + '">' + esc_(r.sub) + '</td></tr><tr>'
+        : '<tr><td class="label">' + esc_(r.sub) + '</td>') + r.values.map((v, i) => {
+        if (!sp.hasSpec[i]) return '<td class="cmp-nodata">—</td>';
+        if (v === null)     return '<td class="cmp-missing">Tidak tercantum</td>';
+        const c = r.state === 'same' ? 'cmp-same' : (r.state === 'diff' ? 'cmp-diff' : '');
+        return '<td class="' + c + '">' + cmpValHtml_(v) + '</td>';
+      }).join('') + '</tr>';
+    });
+  });
+  return html;
+}
+
+function cmpRemove_(id){
+  compareSet.delete(id);
+  cmpItems = cmpItems.filter(m => m.id !== id);
+  updateCompareUI();
+  renderGrid(allProducts);
+  try { history.replaceState(Object.assign({}, history.state, { ids: [...compareSet] }), ''); } catch (e) {}
+  renderCompare_();
+}
+ 
+function cmpBindClear_(){
+  const b = document.getElementById('clear-compare');
+  if (!b) return;
+  b.addEventListener('click', () => {
+    compareSet.clear();
+    updateCompareUI();
+    goHome();
+  });
+}
+ 
+/* ---------- layout: ponsel = nama spek di atas nilai (tanpa kolom label) ---------- */
+const CMP_MQ = window.matchMedia('(max-width:639px)');
+let CMP_MOB = CMP_MQ.matches;
+let cmpSumOpen = null;          // null = ikut default (terbuka di layar lebar, tertutup di ponsel)
+let _cmpIO = null;
+function cmpSpan_(colN){ return colN + (CMP_MOB ? 0 : 1); }
+CMP_MQ.addEventListener && CMP_MQ.addEventListener('change', () => {
+  if (el('view-compare').classList.contains('active') && cmpItems.length >= 2) renderCompare_();
+});
+
+/* ---------- render halaman perbandingan ---------- */
+function renderCompare_(){
+  CMP_MOB = CMP_MQ.matches;
+  if (_cmpIO){ _cmpIO.disconnect(); _cmpIO = null; }
+  const root = el('view-compare');
+  const items = cmpItems;
+ 
+  if (items.length < 2){
+    const msg = items.length === 0
+      ? 'Belum ada produk dipilih. Tap ikon perbandingan pada kartu produk untuk mulai memilih.'
+      : 'Baru 1 produk dipilih (' + esc_(items[0]._famTitle || cleanName(items[0].model)) +
+        '). Pilih minimal 2 produk untuk dibandingkan.';
+    root.innerHTML = '<p id="compare-empty">' + msg + '</p>' +
+      (items.length ? '<button id="clear-compare">Kosongkan perbandingan</button>' : '');
+    cmpBindClear_();
+    return;
+  }
+ 
+  const colN = items.length;
+  const sp = cmpBuildSpec_(items);
+
+  // Bantu mengisi sheet SINONIM_SPEK: baris yang hanya dimiliki 1 produk = kandidat sinonim yang belum terdaftar
+  if (sp.nAct >= 2){
+    console.table(sp.rows
+      .filter(r => r.values.filter(v => v !== null).length === 1)
+      .map(r => ({ label: r.label, hanyaDi: cleanName(items[r.values.findIndex(v => v !== null)].model) })));
+  }
+
+  const sum = cmpSummary_(items, sp);
+  const onlyDiff = cmpOnlyDiff && sp.nAct >= 2;
+ 
+  // peringatan lintas kategori
+  const kats = new Set(items.map(m => m.kategori || ''));
+  const warn = kats.size > 1
+    ? '<div class="cmp-warn">Produk ini beda kategori, jadi sebagian besar spesifikasinya tidak sebanding.</div>' : '';
+ 
+  // ringkasan
+  const sumHtml =
+    '<details class="cmp-summary"' + ((cmpSumOpen === null ? !CMP_MOB : cmpSumOpen) ? ' open' : '') + '><summary class="cmp-sum-title">Ringkasan perbandingan</summary>' +
+    '<ul>' + sum.lines.map(l => '<li>' + esc_(l) + '</li>').join('') + '</ul>' +
+    (sum.hl.length
+      ? '<p class="cmp-sum-sub">Perbedaan utama</p><ul>' + sum.hl.map(l => '<li>' + esc_(l) + '</li>').join('') + '</ul>'
+      : '') +
+    '</details>';
+ 
+  // toolbar
+  const toolbar =
+    '<div class="cmp-toolbar">' +
+      (sp.nAct >= 2
+        ? '<div class="cmp-seg">' +
+            '<button type="button" data-mode="diff" class="' + (onlyDiff ? 'active' : '') + '">Perbedaan (' + sp.nDiff + ')</button>' +
+            '<button type="button" data-mode="all" class="' + (!onlyDiff ? 'active' : '') + '">Semua (' + (sp.nDiff + sp.nSame) + ')</button>' +
+          '</div>'
+        : '') +
+      '<button type="button" id="cmp-copy">Salin ringkasan</button>' +
+      '<button type="button" id="cmp-share">Bagikan</button>' +
+    '</div>' +
+    '<div id="compare-legend"><span><i class="i-same"></i> Sama</span><span><i class="i-diff"></i> Beda</span></div>';
+ 
+  // header produk
+  const head = items.map(m =>
+    '<th>' +
+      '<button type="button" class="cmp-x" data-rm="' + esc_(m.id) + '" aria-label="Hapus dari perbandingan">' + icon('close') + '</button>' +
+      '<div class="thumb-wrap">' + thumbHtml(m.thumbnail) + '</div>' +
+      '<p class="model-name">' + esc_(m._famTitle || cleanName(m.model)) + '</p>' +
+      (m._label ? '<span class="cmp-cfg">' + esc_(m._label) + '</span>' : '') +
+    '</th>'
+  ).join('');
+ 
+  // isi spesifikasi
+  const msgRow = t => '<tr><td class="cmp-empty-row" colspan="' + cmpSpan_(colN) + '">' + t + '</td></tr>';
+  let specBody;
+  if (sp.nAct < 2){
+    specBody = msgRow('Spesifikasi detail belum bisa dibandingkan: dibutuhkan minimal 2 produk yang datanya sudah tersedia.');
+  } else {
+    specBody = cmpSpecRowsHtml_(sp, onlyDiff, colN) || msgRow('Tidak ada perbedaan pada spesifikasi detail.');
+  }
+  const specSec = '<tr class="cmp-sec"><td colspan="' + cmpSpan_(colN) + '">Spesifikasi detail</td></tr>';
+ 
+  // catatan lama (kolom O) hanya untuk produk yang belum punya spek terstruktur
+  const adaCatatan = items.some((m, i) => !sp.hasSpec[i] && m.spesifikasi && m.spesifikasi.length);
+  const catatanRow = adaCatatan
+    ? (CMP_MOB ? '<tr class="cmp-lbl"><td colspan="' + colN + '">Catatan</td></tr><tr>' : '<tr><td class="label">Catatan</td>') + items.map((m, i) => (!sp.hasSpec[i] && m.spesifikasi && m.spesifikasi.length)
+        ? '<td><ul>' + m.spesifikasi.slice(0, 4).map(s => '<li>' + esc_(s) + '</li>').join('') + '</ul></td>'
+        : '<td class="cmp-nodata">—</td>').join('') + '</tr>'
+    : '';
+ 
+  // header mini (muncul saat header besar sudah terscroll keluar)
+  const Pm = cmpPrices_(items);
+  const miniBar =
+    '<div class="cmp-mini-wrap"><div class="cmp-mini" style="grid-template-columns:' +
+      (CMP_MOB ? '' : 'var(--cmp-lbl) ') + 'repeat(' + colN + ',minmax(0,1fr))">' +
+      (CMP_MOB ? '' : '<div></div>') +
+      items.map((m, i) =>
+        '<div class="cmp-mini-item"><div class="thumb-wrap">' + thumbHtml(m.thumbnail) + '</div>' +
+        '<div class="cmp-mini-txt"><b>' + esc_(m._famTitle || cleanName(m.model)) + '</b>' +
+        (m._label ? '<span class="cfg">' + esc_(m._label) + '</span>' : '') +
+        (Pm.pr[i] > 0 ? '<span class="' + (Pm.priced.length > 1 && !Pm.allSame && Pm.pr[i] === Pm.minP ? 'best' : '') + '">' + rupiah(Pm.pr[i]) + '</span>' : '') +
+        '</div></div>').join('') +
+    '</div></div>';
+
+  root.innerHTML =
+    warn + sumHtml + toolbar +
+    miniBar +
+    '<div class="cmp-scroll">' +
+      '<table id="compare-table">' +
+        '<colgroup>' + (CMP_MOB ? '' : '<col style="width:var(--cmp-lbl)">') + items.map(() => '<col>').join('') + '</colgroup>' +
+        '<thead><tr>' + (CMP_MOB ? '' : '<th class="label"></th>') + head + '</tr></thead>' +
+        '<tbody>' + cmpTopRowsHtml_(items) + specSec + specBody + catatanRow + '</tbody>' +
+      '</table>' +
+    '</div>' +
+    '<button id="clear-compare">Kosongkan perbandingan</button>';
+ 
+  // event
+  root.querySelectorAll('.cmp-seg button').forEach(b => {
+    b.addEventListener('click', () => { cmpOnlyDiff = b.dataset.mode === 'diff'; renderCompare_(); });
+  });
+  const copyBtn = document.getElementById('cmp-copy');
+  if (copyBtn) copyBtn.addEventListener('click', () => cmpCopy_(sum.text, copyBtn));
+  const shareBtn = document.getElementById('cmp-share');
+  if (shareBtn) shareBtn.addEventListener('click', () => cmpShare_(sum.text + '\n\nKatalog: ' + (SHELL_URL || (location.origin + location.pathname))));
+  root.querySelectorAll('[data-rm]').forEach(b => {
+    b.addEventListener('click', () => cmpRemove_(b.dataset.rm));
+  });
+  cmpBindClear_();
+
+  const det = root.querySelector('details.cmp-summary');
+  if (det) det.addEventListener('toggle', () => { cmpSumOpen = det.open; });
+
+  const mini = root.querySelector('.cmp-mini'), headEl = root.querySelector('#compare-table thead');
+  if (mini && headEl){
+    const tb = (document.getElementById('topbar') || {}).offsetHeight || 65;
+    root.style.setProperty('--tb', tb + 'px');
+    mini.addEventListener('click', () => {
+      const y = headEl.getBoundingClientRect().top + window.scrollY - tb - 8;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    });
+    if ('IntersectionObserver' in window){
+      _cmpIO = new IntersectionObserver(es => {
+        const e = es[es.length - 1];
+        mini.classList.toggle('show', !e.isIntersecting && e.boundingClientRect.bottom <= tb + 2);
+      }, { rootMargin: '-' + tb + 'px 0px 0px 0px', threshold: 0 });
+      _cmpIO.observe(headEl);
+    }
+  }
+}
+ 
+/* ---------- pintu masuk (dipakai grid, detail, modal, dan riwayat browser) ---------- */
+async function openCompareView(ids, noPush){
+  if (!noPush) pushNav({ v: 'compare', ids: ids });
+  reportNav('');
+  switchView('compare', 'Perbandingan', true);
+ 
+  if (!ids.length){
+    cmpItems = [];
+    renderCompare_();
+    return;
+  }
+  const local = ids.map(id => byId[id]).filter(p => p && Array.isArray(p.varian));
+  cmpItems = local.length === ids.length ? local : await loadCompare(ids);
+  renderCompare_();
+}
+ 
+/* ---------- bar "N dari 3 produk dipilih" (pengganti updateCompareUI lama) ---------- */
+function updateCompareUI(){
+  const bar = el('compare-bar');
+  const badge = el('compare-badge');
+  const n = compareSet.size;
+  if (n > 0){
+    bar.style.display = 'flex';
+    el('compare-count').textContent = n + ' dari 3 produk dipilih' + (n < 2 ? ' (pilih minimal 2)' : '');
+    badge.style.display = 'flex';
+    badge.textContent = n;
+  } else {
+    bar.style.display = 'none';
+    badge.style.display = 'none';
+  }
+  const vb = el('compare-view-btn');
+  if (vb) vb.disabled = n < 2;
+  if (window.parent !== window) window.parent.postMessage({ __elitechBadge: { tool: 'katalog', n: n } }, '*');
+  const detailBtn = el('detail-compare-btn');
+  if (detailBtn){
+    detailBtn.classList.toggle('active', compareSet.has(detailBtn.dataset.id));
+  }
+}
+
+/* =========================================================
+   KERANJANG PENAWARAN
+   Sales menyusun penawaran untuk satu customer (mis. RS A): pilih produk,
+   atur qty / harga / diskon, tentukan masa berlaku, lalu bagikan (WhatsApp,
+   lembar Share HP) atau cetak / simpan PDF.
+   Disimpan di localStorage perangkat ini (tidak hilang saat aplikasi ditutup).
+   ========================================================= */
+const QUOTE_KEY = 'elitech_quote_v1';
+const PPN_RATE = 11;                          // persen
+const VALID_OPTS = [7, 14, 30, 45, 60, 90];   // pilihan masa berlaku (hari)
+
+function qBlank(keep){
+  return {
+    no: '', date: '', sales: (keep && keep.sales) || '', kontak: (keep && keep.kontak) || '',
+    kepada: '', up: '', validMode: '30', validDate: '', ppn: 'add',
+    catatan: '', linkProduk: false, items: [],
+  };
+}
+let Q = qBlank();
+
+function qLoad(){
+  try {
+    const raw = localStorage.getItem(QUOTE_KEY);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (d && typeof d === 'object' && Array.isArray(d.items)) Q = Object.assign(qBlank(), d);
+  } catch (e) {}
+}
+function qSave(){ try { localStorage.setItem(QUOTE_KEY, JSON.stringify(Q)); } catch (e) {} }
+
+const pad2 = n => String(n).padStart(2, '0');
+const isoOf = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+function dateOfIso(iso){
+  const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+}
+function fmtDate(iso){
+  const d = dateOfIso(iso);
+  return d ? d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '-';
+}
+function qGenNo(){
+  const t = new Date();
+  return 'PNW-' + String(t.getFullYear()).slice(2) + pad2(t.getMonth() + 1) + pad2(t.getDate()) + '-' + (Math.floor(Math.random() * 900) + 100);
+}
+function qEnsure(){
+  if (!Q.date) Q.date = isoOf(new Date());
+  if (!Q.no) Q.no = qGenNo();
+}
+// Tanggal akhir berlaku: tanggal penawaran + N hari, atau tanggal yang dipilih sendiri
+function qValidIso(){
+  if (Q.validMode === 'custom') return Q.validDate || '';
+  const d = dateOfIso(Q.date) || new Date();
+  d.setDate(d.getDate() + (parseInt(Q.validMode, 10) || 30));
+  return isoOf(d);
+}
+
+const qCount = () => Q.items.length;
+const qHasProduct = id => Q.items.some(i => i.id === id);
+
+function qNameOf(p){
+  return String(p._famTitle || p.namaDasar || cleanName(p.model) || 'Produk');
+}
+
+// Tambah satu produk (dengan varian terpilih) ke penawaran. Item yang sama (produk + tipe) cukup menambah qty.
+function qAdd(p, vi){
+  const hasV = Array.isArray(p.varian) && p.varian.length;
+  const v = hasV ? p.varian[vi || 0] : null;
+  const tipe = v && v.tipe && v.tipe !== '-' ? String(v.tipe) : '';
+  const price = v ? (Number(v.harga) || 0) : (Number(p.hargaMin) || 0);
+  const key = p.id + '|' + tipe;
+  const ex = Q.items.find(i => i.key === key);
+  const nama = qNameOf(p);
+  if (ex){
+    ex.qty += 1;
+    showToast(nama + ': jumlah jadi ' + ex.qty);
+  } else {
+    const f = famMap[p._fam] || {};
+    Q.items.push({
+      key: key, id: p.id, name: nama,
+      model: cleanName(p.model) + ((p._label && p._label !== 'STANDARD' && !cleanName(p.model).toUpperCase().includes(p._label)) ? ' ' + p._label : ''),
+      tipe: tipe, thumb: p.thumbnail || f.thumb || '',
+      price: price, base: price, qty: 1, disc: 0,
+    });
+    showToast(price > 0 ? nama + ' ditambahkan ke penawaran' : nama + ' ditambahkan, harga belum ada: isi manual');
+  }
+  qEnsure();
+  qSave();
+  updateQuoteUI();
+  if (el('view-grid').classList.contains('active')) renderGrid(allProducts);
+}
+
+// Dari kartu produk: produk satu konfigurasi langsung masuk; yang punya banyak konfigurasi dibuka dulu
+function qCardAdd(id){
+  const p = byId[id];
+  if (!p) return;
+  const f = famMap[p._fam];
+  if (f && f.members.length > 1){
+    showToast('Pilih konfigurasi produk dulu');
+    openDetail(id);
+    return;
+  }
+  qAdd(p, 0);
+}
+
+function updateQuoteUI(){
+  const b = el('quote-badge'), n = qCount();
+  b.style.display = n > 0 ? 'flex' : 'none';
+  b.textContent = n;
+}
+
+/* ---------- hitung ---------- */
+function qCalc(){
+  const lines = Q.items.map(it => {
+    const gross = it.qty * it.price;
+    const potong = gross * (it.disc / 100);
+    return Object.assign({}, it, { gross: gross, potong: potong, total: gross - potong });
+  });
+  const gross = lines.reduce((a, l) => a + l.gross, 0);
+  const potong = lines.reduce((a, l) => a + l.potong, 0);
+  const sub = gross - potong;
+  let ppn = 0, total = sub;
+  if (Q.ppn === 'add'){ ppn = sub * PPN_RATE / 100; total = sub + ppn; }
+  else if (Q.ppn === 'incl'){ ppn = sub - sub / (1 + PPN_RATE / 100); total = sub; }
+  return { lines: lines, gross: gross, potong: potong, sub: sub, ppn: ppn, total: total };
+}
+
+// Baris ringkasan biaya: [label, nilai, jenis]  (dipakai tampilan, teks, dan cetak)
+function qSummaryRows(c){
+  const rows = [];
+  if (c.potong > 0){
+    rows.push(['Jumlah', rupiah(c.gross), '']);
+    rows.push(['Diskon', '- ' + rupiah(c.potong), 'neg']);
+  }
+  rows.push(['Subtotal', rupiah(c.sub), '']);
+  if (Q.ppn === 'add') rows.push(['PPN ' + PPN_RATE + '%', rupiah(c.ppn), '']);
+  if (Q.ppn === 'incl') rows.push(['Sudah termasuk PPN ' + PPN_RATE + '%', rupiah(c.ppn), 'neg']);
+  rows.push(['TOTAL', rupiah(c.total), 'total']);
+  return rows;
+}
+
+
+/* ---------- halaman cetak ---------- */
+function qPrintHtml(){
+  qEnsure();
+  const c = qCalc();
+  const adaDisc = c.lines.some(l => l.disc > 0);
+  const rows = c.lines.map((l, i) => `
+    <tr>
+      <td class="c">${i + 1}</td>
+      <td><div class="pa-prod">${l.thumb ? `<img src="${esc_(l.thumb)}" alt="">` : ''}<div>
+        <b>${esc_(l.name)}</b>
+        <span>${esc_(l.model)}${l.tipe ? ' · ' + esc_(l.tipe) : ''}</span>
+      </div></div></td>
+      <td class="c">${l.qty}</td>
+      <td class="r">${rupiah(l.price)}</td>
+      ${adaDisc ? `<td class="c">${l.disc > 0 ? l.disc + '%' : '-'}</td>` : ''}
+      <td class="r"><b>${rupiah(l.total)}</b></td>
+    </tr>`).join('');
+  const tot = qSummaryRows(c).map(r =>
+    `<div class="row${r[2] === 'total' ? ' t' : ''}"><span>${esc_(r[0])}</span><span>${esc_(r[1])}</span></div>`).join('');
+
+  return `
+    <div class="pa-head">
+      <div class="pa-brand">ELITECH<small>Alat Kesehatan</small></div>
+      <div class="pa-title">
+        <h1>PENAWARAN HARGA</h1>
+        <p>No: <b>${esc_(Q.no)}</b></p>
+        <p>Tanggal: ${esc_(fmtDate(Q.date))}</p>
+        <p>Berlaku s/d: <b>${esc_(fmtDate(qValidIso()))}</b></p>
+      </div>
+    </div>
+    <div class="pa-two">
+      <div><p class="pa-lbl">Kepada</p>
+        <p><b>${esc_(Q.kepada || '-')}</b></p>
+        ${Q.up ? `<p>UP: ${esc_(Q.up)}</p>` : ''}
+      </div>
+      <div><p class="pa-lbl">Dari</p>
+        <p><b>${esc_(Q.sales || '-')}</b></p>
+        ${Q.kontak ? `<p>${esc_(Q.kontak)}</p>` : ''}
+      </div>
+    </div>
+    <table>
+      <thead><tr>
+        <th class="c" style="width:32px">No</th><th>Produk</th><th class="c" style="width:44px">Qty</th>
+        <th class="r">Harga satuan</th>${adaDisc ? '<th class="c" style="width:56px">Diskon</th>' : ''}<th class="r">Jumlah</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div class="pa-tot">${tot}</div>
+    ${Q.catatan.trim() ? `<div class="pa-note"><b>Catatan:</b>\n${esc_(Q.catatan.trim())}</div>` : ''}
+    <div class="pa-foot">
+      Penawaran ini berlaku sampai ${esc_(fmtDate(qValidIso()))}. ${Q.ppn === 'none' ? 'Harga belum termasuk PPN. ' : ''}Harga dapat berubah sewaktu-waktu setelah masa berlaku berakhir.
+    </div>
+    <div class="pa-sign"><div><p>Hormat kami,</p><div class="line"></div><b>${esc_(Q.sales || '')}</b></div></div>`;
+}
+
+function qPrint(){
+  if (!Q.items.length) return showToast('Penawaran masih kosong');
+  el('print-area').innerHTML = qPrintHtml();
+  const bersih = () => { el('print-area').innerHTML = ''; window.removeEventListener('afterprint', bersih); };
+  window.addEventListener('afterprint', bersih);
+  // beri waktu gambar produk tergambar sebelum dialog cetak dibuka
+  setTimeout(() => { try { window.print(); } catch (e) { showToast('Cetak tidak didukung di perangkat ini'); } }, 250);
+}
+
+async function qShare(){
+  if (!Q.items.length) return showToast('Penawaran masih kosong');
+  const text = await qTextLengkap_();
+  if (navigator.share){
+    try {
+      await navigator.share({ title: 'Penawaran Elitech ' + Q.no, text: text });
+      return;
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+    }
+  }
+  window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+}
+  
+async function qCopy(){
+  if (!Q.items.length) return showToast('Penawaran masih kosong');
+  const ok = await copyText(await qTextLengkap_());
+  showToast(ok ? 'Teks penawaran disalin' : 'Tidak bisa menyalin');
+}
+
+/* ---------- tampilan ---------- */
+function qSummaryHtml(c){
+  return qSummaryRows(c).map(r =>
+    `<div class="qt-sum-row ${r[2]}"><span>${esc_(r[0])}</span><span>${esc_(r[1])}</span></div>`).join('');
+}
+// Perbarui angka tanpa menggambar ulang form (supaya fokus ketikan tidak hilang)
+function qTotalsOnly(){
+  const c = qCalc();
+  c.lines.forEach(l => {
+    const n = document.querySelector('.qt-line b[data-k="' + CSS.escape(l.key) + '"]');
+    if (n) n.textContent = rupiah(l.total);
+  });
+  const s = el('qt-summary');
+  if (s) s.innerHTML = qSummaryHtml(c);
+}
+function qValidInfo(){
+  const n = el('qt-valid-info');
+  if (n) n.innerHTML = 'Berlaku sampai <b>' + esc_(fmtDate(qValidIso())) + '</b>';
+}
+
+function renderQuote(){
+  const root = el('view-quote');
+  if (!Q.items.length){
+    root.innerHTML = `<div class="qt-wrap"><div class="qt-empty">
+      ${icon('quote').replace('width="17" height="17"', 'width="40" height="40"')}
+      <p><b>Keranjang penawaran masih kosong</b></p>
+      <p>Tap ikon <b>+</b> pada kartu produk atau tombol <b>Tambah ke penawaran</b> di halaman produk.</p>
+      <button class="qt-btn primary" data-act="back">Pilih produk</button>
+    </div></div>`;
+    return;
+  }
+  qEnsure();
+  const c = qCalc();
+
+  const itemsHtml = c.lines.map(l => {
+    const p = byId[l.id];
+    const best = p ? bestOf(p) : 0;                        // best price disembunyikan saat Mode Presentasi
+    const links = [];
+    if (best > 0 && l.price !== best) links.push(`<button data-act="best" data-k="${esc_(l.key)}">Pakai best price ${rupiah(best)}</button>`);
+    if (l.price !== l.base && l.base > 0) links.push(`<button data-act="base" data-k="${esc_(l.key)}">Harga katalog ${rupiah(l.base)}</button>`);
+    return `
+    <div class="qt-item" data-k="${esc_(l.key)}">
+      <div class="thumb-wrap">${thumbHtml(l.thumb)}</div>
+      <div class="qt-info">
+        <div class="qt-top">
+          <div><p class="qt-name">${esc_(l.name)}</p>
+          <p class="qt-sub">${esc_(l.model)}${l.tipe ? ' · ' + esc_(l.tipe) : ''}</p></div>
+          <button class="qt-del" data-act="del" data-k="${esc_(l.key)}" aria-label="Hapus dari penawaran">${icon('close')}</button>
+        </div>
+        <div class="qt-fields">
+          <label class="qt-f sm">Harga satuan (Rp)
+            <input type="number" inputmode="numeric" min="0" step="1000" class="qt-price" data-k="${esc_(l.key)}" value="${l.price}"></label>
+          <label class="qt-f sm">Diskon (%)
+            <input type="number" inputmode="decimal" min="0" max="100" step="0.5" class="qt-disc" data-k="${esc_(l.key)}" value="${l.disc || ''}" placeholder="0"></label>
+          <div class="qt-f qty">Jumlah
+            <div class="qt-qty">
+              <button type="button" data-act="dec" data-k="${esc_(l.key)}" aria-label="Kurangi">−</button>
+              <input type="number" inputmode="numeric" min="1" class="qt-qtyin" data-k="${esc_(l.key)}" value="${l.qty}">
+              <button type="button" data-act="inc" data-k="${esc_(l.key)}" aria-label="Tambah">+</button>
+            </div></div>
+        </div>
+        ${links.length ? `<div class="qt-links">${links.join('')}</div>` : ''}
+        <p class="qt-line"><span>Jumlah harga</span><b data-k="${esc_(l.key)}">${rupiah(l.total)}</b></p>
+      </div>
+    </div>`;
+  }).join('');
+
+  const validOpts = VALID_OPTS.map(d => `<option value="${d}"${Q.validMode === String(d) ? ' selected' : ''}>${d} hari</option>`).join('') +
+    `<option value="custom"${Q.validMode === 'custom' ? ' selected' : ''}>Pilih tanggal sendiri…</option>`;
+
+  root.innerHTML = `
+  <div class="qt-wrap">
+    <div class="qt-card">
+      <h3>Data penawaran <small>${esc_(Q.no)}</small></h3>
+      <div class="qt-grid">
+        <label class="qt-f">Kepada (instansi / RS)
+          <input type="text" data-qm="kepada" value="${esc_(Q.kepada)}" placeholder="mis. RS A" autocomplete="off"></label>
+        <label class="qt-f">UP / PIC (opsional)
+          <input type="text" data-qm="up" value="${esc_(Q.up)}" placeholder="mis. Bag. Pengadaan" autocomplete="off"></label>
+        <label class="qt-f">Nama sales
+          <input type="text" data-qm="sales" value="${esc_(Q.sales)}" placeholder="mis. Sales A" autocomplete="off"></label>
+        <label class="qt-f">Kontak sales (opsional)
+          <input type="text" data-qm="kontak" value="${esc_(Q.kontak)}" placeholder="No. WhatsApp / email" autocomplete="off"></label>
+        <label class="qt-f">Tanggal penawaran
+          <input type="date" data-qm="date" value="${esc_(Q.date)}"></label>
+        <label class="qt-f">Masa berlaku
+          <select id="qm-valid">${validOpts}</select></label>
+        <label class="qt-f" id="qm-vdate-wrap" style="${Q.validMode === 'custom' ? '' : 'display:none'}">Berlaku sampai tanggal
+          <input type="date" data-qm="validDate" value="${esc_(Q.validDate)}"></label>
+        <label class="qt-f">PPN
+          <select id="qm-ppn">
+            <option value="add"${Q.ppn === 'add' ? ' selected' : ''}>Belum termasuk PPN (ditambah ${PPN_RATE}%)</option>
+            <option value="incl"${Q.ppn === 'incl' ? ' selected' : ''}>Harga sudah termasuk PPN ${PPN_RATE}%</option>
+            <option value="none"${Q.ppn === 'none' ? ' selected' : ''}>Tanpa PPN</option>
+          </select></label>
+      </div>
+      <p class="qt-hint" id="qt-valid-info"></p>
+    </div>
+
+    <div class="qt-card">
+      <h3>Produk yang ditawarkan <small>${Q.items.length} item</small></h3>
+      ${itemsHtml}
+      <button class="qt-btn" data-act="back" style="width:100%;margin-top:12px">${icon('plus')}Tambah produk lain</button>
+    </div>
+
+    <div class="qt-card">
+      <h3>Ringkasan biaya</h3>
+      <div class="qt-sum" id="qt-summary">${qSummaryHtml(c)}</div>
+    </div>
+
+    <div class="qt-card">
+      <label class="qt-f full">Catatan (syarat pembayaran, garansi, waktu kirim, dll.)
+        <textarea data-qm="catatan" placeholder="mis. Pembayaran 30 hari setelah barang diterima. Garansi 1 tahun.">${esc_(Q.catatan)}</textarea></label>
+      <label class="qt-chk"><input type="checkbox" id="qm-link"${Q.linkProduk ? ' checked' : ''}>Sertakan link produk di teks yang dibagikan</label>
+    </div>
+
+    <div class="qt-actions">
+      <button class="qt-btn primary" data-act="share">${icon('share')}Bagikan</button>
+      <button class="qt-btn" data-act="copy">${icon('copy')}Salin teks</button>
+      <button class="qt-btn" data-act="print">${icon('print')}Cetak / PDF</button>
+    </div>
+    <div class="qt-foot">
+      <button class="qt-btn danger" data-act="clear">${icon('trash')}Kosongkan &amp; mulai penawaran baru</button>
+    </div>
+  </div>`;
+  qValidInfo();
+}
+
+function openQuoteView(noPush){
+  if (!noPush) pushNav({ v: 'quote' });
+  reportNav('');
+  switchView('quote', 'Penawaran', true, renderQuote);
+}
+
+// Event penawaran dipasang sekali pada wadahnya (delegasi), jadi aman walau isinya digambar ulang
+(function bindQuote(){
+  const root = el('view-quote');
+  const item = k => Q.items.find(i => i.key === k);
+
+  root.addEventListener('click', e => {
+    const b = e.target.closest('[data-act]');
+    if (!b) return;
+    const act = b.dataset.act, it = item(b.dataset.k);
+    if (act === 'back'){ goHome(); return; }
+    if (act === 'share') return qShare();
+    if (act === 'copy')  return qCopy();
+    if (act === 'print') return qPrint();
+    if (act === 'clear'){
+      if (!window.confirm('Kosongkan semua item dan mulai penawaran baru?')) return;
+      Q = qBlank(Q);                                  // nama & kontak sales tetap terisi
+      qSave(); updateQuoteUI(); renderQuote();
+      if (el('view-grid').classList.contains('active')) renderGrid(allProducts);
+      return;
+    }
+    if (!it) return;
+    if (act === 'del'){ Q.items = Q.items.filter(i => i !== it); }
+    if (act === 'inc'){ it.qty = Math.min(9999, it.qty + 1); }
+    if (act === 'dec'){ it.qty = Math.max(1, it.qty - 1); }
+    if (act === 'best'){ const p = byId[it.id]; if (p && bestOf(p) > 0) it.price = bestOf(p); }
+    if (act === 'base'){ it.price = it.base; }
+    qSave(); updateQuoteUI(); renderQuote();
+    if (act === 'del' && el('view-grid').classList.contains('active')) renderGrid(allProducts);
+  });
+
+  root.addEventListener('input', e => {
+    const t = e.target;
+    const it = t.dataset && t.dataset.k ? item(t.dataset.k) : null;
+    if (it){
+      const v = parseFloat(t.value);
+      if (t.classList.contains('qt-price')) it.price = isFinite(v) && v >= 0 ? v : 0;
+      else if (t.classList.contains('qt-disc')) it.disc = isFinite(v) ? Math.min(100, Math.max(0, v)) : 0;
+      else if (t.classList.contains('qt-qtyin')) it.qty = isFinite(v) && v >= 1 ? Math.min(9999, Math.floor(v)) : 1;
+      qSave(); qTotalsOnly();
+      return;
+    }
+    if (t.dataset && t.dataset.qm){
+      Q[t.dataset.qm] = t.value;
+      qSave();
+      if (t.dataset.qm === 'date' || t.dataset.qm === 'validDate') qValidInfo();
+    }
+  });
+
+  root.addEventListener('change', e => {
+    const t = e.target;
+    if (t.id === 'qm-valid'){
+      Q.validMode = t.value;
+      if (t.value === 'custom' && !Q.validDate) Q.validDate = qValidIso() || Q.date;
+      qSave(); renderQuote();
+    } else if (t.id === 'qm-ppn'){
+      Q.ppn = t.value; qSave(); qTotalsOnly();
+    } else if (t.id === 'qm-link'){
+      Q.linkProduk = t.checked; qSave();
+    } else if (t.classList && t.classList.contains('qt-qtyin') && !(parseFloat(t.value) >= 1)){
+      t.value = 1;
+    }
+  });
+})();
+
+/* =========================================================
+   MODE PRESENTASI + TEMA + KOMUNIKASI DENGAN SHELL
+   ========================================================= */
+function setPresentasi(on){
+  if (MODE_LIHAT) return;                               // mode lihat: best price selalu tersembunyi
+  on = !!on;
+  if (on === PRESENTASI) return;
+  PRESENTASI = on;
+  document.body.classList.toggle('presentasi', on);
+  if (!masterProducts.length) return;
+  refreshGrid();
+  if (el('view-detail').classList.contains('active')){
+    const id = history.state && history.state.id, p = id && byId[id];
+    if (p && Array.isArray(p.varian)) renderDetail(withModelLain(p));
+  }
+  if (el('view-compare').classList.contains('active') && cmpItems.length >= 2) renderCompare_();
+  if (el('view-quote').classList.contains('active')) renderQuote();
+}
+// hanya terima pesan dari halaman induk (shell): mode presentasi, tema, dan link langsung
+window.addEventListener('message', e => {
+  if (e.source !== window.parent) return;
+  const d = e.data;
+  if (!d) return;
+  if (d.__elitech === 'mode'){
+    if (typeof d.shell === 'string' && d.shell) SHELL_URL = d.shell;
+    setPresentasi(d.presentasi);
+  }
+  else if (d.__elitech === 'theme' && window.__setTheme) window.__setTheme(d.theme);
+  else if (d.__elitech === 'goto') gotoPath(d.path);
+});
+
+/* =========================================================
+   INIT
+   ========================================================= */
+function applyData(txt){
+  const data = JSON.parse(txt);
+  if(!Array.isArray(data)) throw new Error('Format data tidak valid');
+  masterProducts = data.map(indexProduct);
+  byId = {};
+  masterProducts.forEach(p => { byId[p.id] = p; });
+  famMap = {};
+  masterProducts.forEach(p => {
+    (famMap[p._fam] = famMap[p._fam] || { key: p._fam, members: [] }).members.push(p);
+  });
+  Object.values(famMap).forEach(buildFamilyMeta);
+  renderChips();
+  refreshGrid();
+  if(!MODE_LIHAT) console.table(Object.values(famMap).map(f => ({ keluarga: f.title, jumlah: f.members.length })));
+}
+
+function bukaModeLihat_(r){
+  if(!masterProducts.length){
+    el('grid').innerHTML = '<p class="empty-state">Produk pada link ini tidak tersedia.</p>';
+    return;
+  }
+  if(r.tipe === 'produk'){
+    const id = byId[r.utama] ? r.utama : masterProducts[0].id;
+    history.replaceState({ v: 'detail', id: id, d: 0 }, '');
+    openDetail(id, true);
+  } else if(r.tipe === 'banding'){
+    const ids = (r.ids || []).filter(i => byId[i]).slice(0, 3);
+    history.replaceState({ v: 'compare', ids: ids, d: 0 }, '');
+    openCompareView(ids, true);
+  }
+  /* tipe 'daftar': tetap di grid berisi produk pada link */
+}
+  
+// lapor ke shell (kalau dibuka di dalam iframe) bahwa grid pertama sudah tampil
+function notifyReady(){
+  if (window.parent !== window) window.parent.postMessage({ __elitechReady: 'katalog' }, '*');
+}
+
+// Swipe-back / tombol back HP: turun satu langkah di riwayat aplikasi,
+// bukan keluar dari aplikasi. Dari grid, back tetap keluar seperti biasa.
+history.replaceState({ v: 'grid', d: 0 }, '');
+window.addEventListener('popstate', e => {
+  cancelComparePopup();
+  const s = e.state;
+  navDepth = s && s.d ? s.d : 0;
+  if(!s || !s.v || s.v === 'grid') showGrid();
+  else if(s.v === 'detail') openDetail(s.id, true);
+  else if(s.v === 'compare') openCompareView(s.ids || [], true);
+  else if(s.v === 'quote') openQuoteView(true);
+});
+
+// Unduh semua thumbnail pelan-pelan di belakang layar (4 sekaligus) supaya
+// tersimpan di cache dan grid tetap utuh saat offline. Dilewati saat hemat data.
+function prefetchThumbs(){
+  const c = navigator.connection;
+  if(c && (c.saveData || /2g/.test(c.effectiveType || ''))) return;
+  const urls = [...new Set(Object.values(famMap).map(f => f.thumb).filter(Boolean))];
+  let i = 0;
+  const next = () => {
+    if(i >= urls.length) return;
+    const batch = urls.slice(i, i + 4); i += 4;
+    Promise.all(batch.map(u => new Promise(res => {
+      const im = new Image(); im.onload = im.onerror = res; im.src = u;
+    }))).then(() => setTimeout(next, 150));
+  };
+  (window.requestIdleCallback || (f => setTimeout(f, 1500)))(next);
+}
+  
+bindFilters();
+qLoad();                // keranjang penawaran yang tersimpan di perangkat ini
+updateQuoteUI();
+(async function init(){
+  /* ---------- MODE LIHAT (customer): hanya lewat token ---------- */
+  if(MODE_LIHAT){
+    PRESENTASI = true;                                   // best price tidak pernah tampil
+    try {
+      const r = await (await fetch(API_BASE + '?action=lihat&t=' + MODE_LIHAT.token)).json();
+      if(!r || r.error) throw new Error(r && r.error || 'GAGAL');
+      if(Array.isArray(r.alias) && r.alias.length){ SPEC_ALIASES = r.alias; buildAliasRules_(SPEC_ALIASES); }
+      applyData(JSON.stringify(r.produk || []));
+      notifyReady();
+      bukaModeLihat_(r);
+    } catch (err) {
+      const kode = String(err && err.message || err);
+      const pesan =
+        /KEDALUWARSA/.test(kode) ? 'Link ini sudah kedaluwarsa. Silakan minta link baru ke sales Elitech.' :
+        /DICABUT/.test(kode)     ? 'Link ini sudah tidak berlaku. Silakan hubungi sales Elitech.' :
+        /TIDAK_VALID/.test(kode) ? 'Link tidak valid.' :
+                                   'Gagal memuat. Periksa koneksi lalu muat ulang halaman.';
+      el('grid').innerHTML = '<p class="empty-state">' + pesan + '</p>';
+      notifyReady();
+    }
+    return;
+  }
+
+  /* ---------- MODE STAF ---------- */
+  // 1) Ada cache -> grid tampil seketika.
+  const cached = cacheRead();
+  if(cached){
+    try { applyData(cached); notifyReady(); } catch(e){ /* cache rusak, abaikan */ }
+  }
+  // 2) Data terbaru di belakang layar (minta kode akses kalau perlu).
+  try {
+    const fresh = await fetchCatalogText();
+    if(fresh !== cached){
+      applyData(fresh);
+      cacheWrite(fresh);
+    }
+  } catch (err) {
+    if(!masterProducts.length){
+      el('grid').innerHTML = '<p class="empty-state">Gagal memuat katalog. Periksa koneksi / kode akses, lalu muat ulang halaman.</p>';
+    }
+  }
+  notifyReady();
+  if (window.parent === window && /^#katalog\//.test(location.hash)) gotoPath(location.hash.replace(/^#katalog\//, ''));
+  loadSpekAlias();
+  prefetchThumbs();
+})();
+
+// Teruskan kabar "versi baru" dari service worker ke shell (supaya banner tampil di shell)
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('message', e => {
+    if (e.data && e.data.type === 'ELITECH_UPDATE' && window.parent !== window) {
+      window.parent.postMessage({ __elitechUpdate: true }, '*');
+    }
+  });
+}
+
+// Service worker Katalog: simpan file aplikasi + gambar di perangkat (offline & cepat).
+// sw.js harus ada di folder yang sama dengan index.html ini (repo "product").
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
